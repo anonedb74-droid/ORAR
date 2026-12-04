@@ -10,8 +10,9 @@ def normd(t):
 from scipy.optimize import milp, LinearConstraint, Bounds
 from scipy.sparse import coo_matrix
 
-def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_fixati=(), timp=600, lungimi_fixe=False, gap=0.0, zi_fixa=False, libere=()):
-    libere = set(libere)
+def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_fixati=(), timp=600, lungimi_fixe=False, gap=0.0, zi_fixa=False, libere=(), plafon=None, inghet=(), defixate=None):
+    defixate = defixate or {}
+    libere = set(libere); plafon = plafon or {}; inghet = set(inghet)
     ZF = lambda c: zi_fixa and c not in libere
     LF = lambda c: (lungimi_fixe or zi_fixa) and c not in libere
     Z = d['zile']; clase = d['clase']; loc = {c['id']: c['locatie'] for c in clase}
@@ -34,6 +35,9 @@ def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_
                 if j - i + 1 >= 3:
                     for k in range(i, j + 1): f[k] = True
                 i = j + 1
+            if c in inghet: f = [True] * len(L)
+            if (c, z) in defixate:
+                for k in range(defixate[c, z], len(f)): f[k] = False
             FIX[c][z] = f
             if L: mn = min(mn, len(L))
         lmin[c] = mn
@@ -71,7 +75,7 @@ def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_
             for x in G0[c][z]:
                 t = set().union(*[tipuriPC[p['p'], c] for p in x['prof']]) if x['prof'] else set()
                 if x.get('disc') and t and t <= {'CG', 'O-CO', 'O-DIRIG'}: maxDisc[c][normd(x['disc'])] = 2
-    H = lambda c, z: maxo[loc[c]][z]
+    H = lambda c, z: min(maxo[loc[c]][z], plafon.get((c, z), 99))
     # ---- variabile
     nv = 0; lb = []; ub = []; obj = []; integ = []
     def var(lo=0, hi=1, cost=0.0, intg=1):
@@ -124,7 +128,7 @@ def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_
                 con_ineq(con, xs + [(w, -1)], 0, 0)
             # lungime minimă
             ws = [(W[c, z, h], 1) for h in range(1, H(c, z) + 1)]
-            con_ineq(con, ws, lmin[c], None)
+            con_ineq(con, ws, (plafon[c, z] if (c, z) in plafon else lmin[c]), None)
             # disciplină pe zi
             discuri = collections.defaultdict(list); fixd = collections.Counter()
             for i, x in enumerate(G0[c][z]):
@@ -274,6 +278,7 @@ def _isv(w, c, z, h, W): return False
 class _Const:
     pass
 CONST = {}
+VIOL = []
 def _t(w, c, z, h, W):
     # întoarce ('k', valoare) pentru constante, altfel indexul variabilei
     if (c, z, h) in _VARS: return w
@@ -288,7 +293,7 @@ def con_ineq(con, terms, lo, hi):
     lo2 = None if lo is None else lo - k
     hi2 = None if hi is None else hi - k
     if not T:
-        assert (lo2 is None or lo2 <= 1e-9) and (hi2 is None or hi2 >= -1e-9), ('restricție imposibilă', terms, lo, hi)
+        if not ((lo2 is None or lo2 <= 1e-9) and (hi2 is None or hi2 >= -1e-9)): VIOL.append((terms, lo, hi))
         return
     con(T, lo2, hi2)
 

@@ -75,6 +75,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
 tr.click{cursor:pointer} tr.click:hover td{background:#F8FAFC}
 .grid td.cel{min-width:130px;height:62px;cursor:pointer;position:relative}
 td.mutat{background:#FFF4C2 !important}
+td.rezervat{background:#DDF3F1 !important;color:#2A6B66;font-size:11px;text-align:center;vertical-align:middle;cursor:default}
+.banda{background:#FFF4C2;border:1px solid #E6D27A;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grid td.cel:hover{outline:2px solid var(--track);outline-offset:-2px}
 .grid td.gol{background:#FAFBFC}
 .grid td.err{box-shadow:inset 0 0 0 2px var(--danger)}
@@ -550,6 +552,31 @@ CORECTURI.push({id:"2026-11-18-elevi-conducere", text:"Fișa clasei are acum „
       if(b && b.oreAn) cl.elevi = Math.round(b.oreAn / 30);
     }
   }});
+
+/* 4.12: proiect cu ore remediale – IX F, IX I, IX J rămân fără orele 6 și 7 miercuri și joi. [clasa, ziua, ora, celula veche, celula nouă]; se aplică doar dacă celulele vechi sunt cele așteptate. */
+const REMEDIAL_MUTARI = [["IX F","Luni",7,null,{"disc":"ISTORIE","prof":[{"p":"Misca Mirela","per":"T"}]}],["IX F","Marți",1,{"disc":"BIOLOGIE","prof":[{"p":"Ciocan Ramona Mariana","per":"T"}]},{"disc":"BAZELE DESENULUI TEHNIC","prof":[{"p":"Asaftei Lidia","per":"T"}]}],["IX F","Marți",2,{"disc":"MUZICA","prof":[{"p":"Lipsa Mihai Dorel","per":"T"}]},{"disc":"BAZELE DESENULUI TEHNIC","prof":[{"p":"Asaftei Lidia","per":"T"}]}],["IX F","Marți",3,{"disc":"TIC","prof":[{"p":"Bejinariu Mihai Romeo","per":"T"}]},{"disc":"FIZICA","prof":[{"p":"Musca Sanda Claudia","per":"T"}]}],["IX F","Marți",4,{"disc":"GEOGRAFIE","prof":[{"p":"Lipsa Mihai Dorel","per":"T"}]},{"disc":"TIC","prof":[{"p":"Bejinariu Mihai Romeo","per":"T"}]}],["IX F","Marți",5,{"disc":"MATEMATICA","prof":[{"p":"Gheorghiescu Dorin","per":"T"}]},{"disc":"BIOLOGIE","prof":[{"p":"Ciocan Ramona Mariana","per":"T"}]}],["IX F","Marți",6,{"disc":"MATEMATICA","prof":[{"p":"Gheorghiescu Dorin","per":"T"}]},{"disc":"GEOGRAFIE","prof":[{"p":"Lipsa Mihai Dorel","per":"T"}]}],["IX F","Marți",7,null,{"disc":"MUZICA","prof":[{"p":"Lipsa Mihai Dorel","per":"T"}]}],["IX F","Miercuri",4,{"disc":"BAZELE DESENULUI TEHNIC","prof":[{"p":"Asaftei Lidia","per":"T"}]},{"disc":"MATEMATICA","prof":[{"p":"Gheorghiescu Dorin","per":"T"}]}],["IX F","Miercuri",6,{"disc":"FIZICA","prof":[{"p":"Musca Sanda Claudia","per":"T"}]},null],["IX F","Joi",1,{"disc":"ISTORIE","prof":[{"p":"Misca Mirela","per":"T"}]},{"disc":"LB. ROMANA","prof":[{"p":"Salabina Magdalena","per":"T"}]}],["IX F","Joi",2,{"disc":"LOGICA","prof":[{"p":"Negru Corneliu","per":"T"}]},{"disc":"MATEMATICA","prof":[{"p":"Gheorghiescu Dorin","per":"T"}]}],["IX F","Joi",3,{"disc":"LB. ROMANA","prof":[{"p":"Salabina Magdalena","per":"T"}]},{"disc":"LOGICA","prof":[{"p":"Negru Corneliu","per":"T"}]}],["IX F","Joi",6,{"disc":"BAZELE DESENULUI TEHNIC","prof":[{"p":"Asaftei Lidia","per":"T"}]},null],["IX I","Luni",7,null,{"disc":"CHIMIE","prof":[{"p":"Prelipceanu Otilia Sanda","per":"T"}]}],["IX I","Marți",1,{"disc":"CHIMIE","prof":[{"p":"Prelipceanu Otilia Sanda","per":"T"}]},{"disc":"BIOLOGIE","prof":[{"p":"Ciocan Ramona Mariana","per":"T"}]}],["IX I","Marți",3,{"disc":"ED. FIZICA","prof":[{"p":"Botezatu Daniel","per":"T"}]},{"disc":"TIC","prof":[{"p":"Bejinariu Mihai Romeo","per":"T"}]}],["IX I","Marți",4,{"disc":"BIOLOGIE","prof":[{"p":"Ciocan Ramona Mariana","per":"T"}]},{"disc":"LB. ROMANA","prof":[{"p":"Teoanu Anamaria","per":"T"}]}],["IX I","Marți",7,null,{"disc":"ED. FIZICA","prof":[{"p":"Botezatu Daniel","per":"T"}]}],["IX I","Miercuri",6,{"disc":"EDUCATIE MUZICALA/EDUCATIE VIZUALA","prof":[{"p":"Scripcaru Simona Marcela","per":"T"}]},null],["IX I","Joi",3,{"disc":"TIC","prof":[{"p":"Bejinariu Mihai Romeo","per":"T"}]},{"disc":"RELIGIE","prof":[{"p":"Sachelaru Laurentiu","per":"T"}]}],["IX I","Joi",5,{"disc":"MATEMATICA","prof":[{"p":"Oprita Elena","per":"T"}]},{"disc":"EDUCATIE MUZICALA/EDUCATIE VIZUALA","prof":[{"p":"Scripcaru Simona Marcela","per":"T"}]}],["IX I","Joi",6,{"disc":"RELIGIE","prof":[{"p":"Sachelaru Laurentiu","per":"T"}]},null],["IX I","Vineri",1,{"disc":"LB. ROMANA","prof":[{"p":"Teoanu Anamaria","per":"T"}]},{"disc":"MATEMATICA","prof":[{"p":"Oprita Elena","per":"T"}]}],["IX J","Luni",6,{"disc":"BAZELE CONTABILITATII","prof":[{"p":"Gavriluta Cristian Gheorghe","per":"T"}]},{"disc":"CHIMIE","prof":[{"p":"Prelipceanu Otilia Sanda","per":"T"}]}],["IX J","Luni",7,null,{"disc":"BAZELE CONTABILITATII","prof":[{"p":"Gavriluta Cristian Gheorghe","per":"T"}]}],["IX J","Marți",2,{"disc":"CHIMIE","prof":[{"p":"Prelipceanu Otilia Sanda","per":"T"}]},{"disc":"EDUCATIE MUZICALA/ EDUCATIE VIZUALA","prof":[{"p":"Tomniuc Oana Florina","per":"T"}]}],["IX J","Marți",4,{"disc":"TIC","prof":[{"p":"Bejinariu Mihai Romeo","per":"T"}]},{"disc":"BIOLOGIE","prof":[{"p":"Ciocan Ramona Mariana","per":"T"}]}],["IX J","Marți",5,{"disc":"BIOLOGIE","prof":[{"p":"Ciocan Ramona Mariana","per":"T"}]},{"disc":"LB. FRANCEZA","prof":[{"p":"Danila Adina Maria","per":"T"}]}],["IX J","Marți",6,{"disc":"LB. FRANCEZA","prof":[{"p":"Danila Adina Maria","per":"T"}]},{"disc":"ED. FIZICA","prof":[{"p":"Botezatu Daniel","per":"T"}]}],["IX J","Marți",7,null,{"disc":"TIC","prof":[{"p":"Bejinariu Mihai Romeo","per":"T"}]}],["IX J","Miercuri",6,{"disc":"ED. FIZICA","prof":[{"p":"Botezatu Daniel","per":"T"}]},null],["IX J","Joi",3,{"disc":"LOGICA","prof":[{"p":"Negru Corneliu","per":"T"}]},{"disc":"PROCESE SI CALITATE IN HORECA","prof":[{"p":"Tomniuc Oana Florina","per":"T"}]}],["IX J","Joi",5,{"disc":"PROCESE SI CALITATE IN HORECA","prof":[{"p":"Tomniuc Oana Florina","per":"T"}]},{"disc":"LOGICA","prof":[{"p":"Negru Corneliu","per":"T"}]}],["IX J","Joi",6,{"disc":"EDUCATIE MUZICALA/ EDUCATIE VIZUALA","prof":[{"p":"Tomniuc Oana Florina","per":"T"}]},null]];
+CORECTURI.push({id:"2026-12-04-remedial-ix-f-i-j", text:"IX F, IX I, IX J: orele 6 și 7 de miercuri și joi sunt libere (proiect remedial). Am mutat câteva ore; schimbările sunt evidențiate în galben, iar versiunea de dinainte e salvată.",
+  f: s => {
+    if(s.an !== "2026-2027") return false;
+    const k = x => areContinut(x) ? JSON.stringify(x) : "null";
+    if(!REMEDIAL_MUTARI.every(([c, z, h, v]) => k(s.orar[c]?.[z]?.[h]) === k(v))){
+      setTimeout(() => toast("Proiectul remedial IX F/I/J nu s-a aplicat: orarul tău diferă de cel așteptat. Spune-i lui Claude."), 1500); return false;
+    }
+    s.meta.versiuni ??= [];
+    s.meta.versiuni.push({id:"v-inainte-remedial", nume:"Înainte de proiectul remedial (4.12.2026)", data:new Date().toISOString(), orar: clone(s.orar)});
+    const P = s.meta.puzzle;
+    for(const [c, z, h, v, n] of REMEDIAL_MUTARI){
+      for(const O of [s.orar, P && P.orar].filter(Boolean)){
+        if(!O[c]?.[z]) continue;
+        if(O !== s.orar && k(O[c][z][h]) !== k(v)) continue;
+        if(n) O[c][z][h] = clone(n); else delete O[c][z][h];
+      }
+    }
+    if(P) P.baza = null;
+    s.meta.rezervate = (s.meta.rezervate || []).filter(r => r.id !== "remedial-4-12");
+    s.meta.rezervate.push({id:"remedial-4-12", clase:["IX F","IX I","IX J"], zile:["Miercuri","Joi"], ore:[6,7], motiv:"proiect – ore remediale"});
+    s.meta.comparaVersiune = "v-inainte-remedial";
+  }});
 function aplicaCorecturi(){
   state.meta.corecturi ??= [];
   for(const c of CORECTURI){
@@ -639,9 +666,89 @@ function oreMutate(a, b){
   }
   return n;
 }
+/* Versiuni salvate ale orarului (state.meta.versiuni) și evidențierea schimbărilor față de una dintre ele. */
+const kCel = x => areContinut(x) ? JSON.stringify(x) : "null";
+function orarCompara(){
+  const id = state.meta.comparaVersiune;
+  if(id){ const v = (state.meta.versiuni || []).find(x => x.id === id); if(v) return v.orar; }
+  return state.meta.arataMutari ? state.meta.orarAnterior : null;
+}
+function versiuneCompara(){ const id = state.meta.comparaVersiune; return id ? (state.meta.versiuni || []).find(x => x.id === id) || null : null; }
 function celulaMutata(c, z, h){
-  const v = state.meta.orarAnterior; if(!v || !state.meta.arataMutari) return false;
-  return JSON.stringify(v[c]?.[z]?.[h] || null) !== JSON.stringify(state.orar[c]?.[z]?.[h] || null);
+  const v = orarCompara(); if(!v) return false;
+  return kCel(v[c]?.[z]?.[h]) !== kCel(state.orar[c]?.[z]?.[h]);
+}
+function profMutat(p, z, o){
+  const v = orarCompara(); if(!v) return false;
+  const f = orar => state.clase.map(cl => { const x = orar[cl.id]?.[z]?.[o]; return areContinut(x) && (x.prof || []).some(q => q.p === p) ? cl.id + "|" + x.disc : ""; }).filter(Boolean).sort().join(";");
+  return f(v) !== f(state.orar);
+}
+function oraRezervata(c, z, h){ return (state.meta.rezervate || []).find(r => r.clase.includes(c) && r.zile.includes(z) && r.ore.includes(+h)) || null; }
+function maxOre(c, z){
+  let m = state.locatiiMaxOre[clasa(c)?.locatie]?.[z] ?? 7;
+  for(const r of state.meta.rezervate || []) if(r.clase.includes(c) && r.zile.includes(z)) m = Math.min(m, Math.min(...r.ore) - 1);
+  return m;
+}
+function salveazaVersiune(nume, id){
+  state.meta.versiuni ??= [];
+  const v = {id: id || "v" + Date.now(), nume, data: new Date().toISOString(), orar: clone(state.orar)};
+  state.meta.versiuni.push(v);
+  while(state.meta.versiuni.length > 12){ const i = state.meta.versiuni.findIndex(x => x.id !== state.meta.comparaVersiune); state.meta.versiuni.splice(i < 0 ? 0 : i, 1); }
+  saveState(); return v;
+}
+function versiuneNoua(){
+  const n = prompt("Numele versiunii (de exemplu „Orar bun, 5 decembrie”):", "Orar " + new Date().toLocaleDateString("ro-RO"));
+  if(n === null) return; salveazaVersiune(n.trim() || "Versiune fără nume"); render(); toast("Am salvat versiunea.");
+}
+function revinoVersiune(id){
+  const v = (state.meta.versiuni || []).find(x => x.id === id); if(!v) return;
+  if(!confirm("Revii la „" + v.nume + "”? Orarul de acum se salvează întâi ca versiune, ca să poți reveni.")) return;
+  salveazaVersiune("Înainte de revenirea la „" + v.nume + "”");
+  pushUndo(); state.orar = clone(v.orar); state.meta.puzzle = null; state.meta.comparaVersiune = v.id; saveState(); cacheVer = null; render(); toast("Am revenit la „" + v.nume + "”.");
+}
+function stergeVersiune(id){
+  if(!confirm("Ștergi această versiune salvată?")) return;
+  state.meta.versiuni = (state.meta.versiuni || []).filter(x => x.id !== id); if(state.meta.comparaVersiune === id) state.meta.comparaVersiune = null; saveState(); render();
+}
+function comparaCu(id){ state.meta.comparaVersiune = id || null; saveState(); render(); }
+function diffOrar(a, b){
+  const L = [];
+  for(const cl of state.clase) for(const z of ZILE){
+    const A = a[cl.id]?.[z] || {}, B = b[cl.id]?.[z] || {};
+    for(const h of [...new Set([...Object.keys(A), ...Object.keys(B)])].map(Number).sort((x, y) => x - y)) if(kCel(A[h]) !== kCel(B[h])) L.push({c: cl.id, z, h, v: A[h], n: B[h]});
+  }
+  return L;
+}
+const txtCel = x => areContinut(x) ? `${x.disc || "?"} (${(x.prof || []).map(p => scurt(p.p)).join(", ")})` : "liber";
+function bannerCompara(){
+  const v = versiuneCompara(); if(!v) return "";
+  const n = diffOrar(v.orar, state.orar).length;
+  return `<div class="banda">🟨 Galben = ${n} celule schimbate față de „${esc(v.nume)}”.
+    <button class="btn sec mic" onclick="mergiLa('date')">Lista schimbărilor / revino</button>
+    <button class="btn sec mic" onclick="comparaCu(null)">Oprește evidențierea</button></div>`;
+}
+function cardVersiuni(){
+  const V = state.meta.versiuni || [], R = state.meta.rezervate || [], cmp = versiuneCompara();
+  let lista = "";
+  if(cmp){
+    const D = diffOrar(cmp.orar, state.orar);
+    const pePr = {};
+    for(const x of D){
+      for(const q of (x.v?.prof || [])) (pePr[q.p] ??= []).push(`− ${x.z}, ora ${x.h}: scos de la ${x.c} (${esc(x.v.disc)})`);
+      for(const q of (x.n?.prof || [])) (pePr[q.p] ??= []).push(`+ ${x.z}, ora ${x.h}: pus la ${x.c} (${esc(x.n.disc)})`);
+    }
+    lista = `<details open><summary><b>Schimbări față de „${esc(cmp.nume)}”: ${D.length} celule</b></summary>
+      <p class="muted" style="margin:6px 0 2px"><b>Pe clase</b></p>${D.map(x => `<div style="font-size:13px">${esc(x.c)} · ${x.z}, ora ${x.h}: ${esc(txtCel(x.v))} → <b>${esc(txtCel(x.n))}</b></div>`).join("") || "<div class='muted'>Nicio schimbare.</div>"}
+      <p class="muted" style="margin:8px 0 2px"><b>Pe profesori</b></p>${Object.keys(pePr).sort(ro).map(p => `<div style="font-size:13px"><b>${esc(p)}</b>: ${pePr[p].join(" · ")}</div>`).join("") || "<div class='muted'>–</div>"}</details>`;
+  }
+  return `<div class="card"><h3>Versiuni salvate ale orarului</h3>
+    <p class="muted">Înainte de orice modificare mare salvez automat orarul de acum. Poți reveni oricând la o versiune; la revenire, orarul de dinainte se salvează la rândul lui.</p>
+    <div class="row"><button class="btn" onclick="versiuneNoua()">💾 Salvează versiunea de acum</button>${cmp ? `<button class="btn sec" onclick="comparaCu(null)">Oprește evidențierea galbenă</button>` : ""}</div>
+    ${V.slice().reverse().map(v => `<div class="row" style="align-items:center;margin-top:6px"><div class="grow"><b>${esc(v.nume)}</b><br><span class="muted" style="font-size:12px">${new Date(v.data).toLocaleString("ro-RO")}${state.meta.comparaVersiune === v.id ? " · comparat acum" : ""}</span></div>
+      <button class="btn sec mic" onclick="comparaCu('${v.id}')">🟨 Arată schimbările</button><button class="btn sec mic" onclick="revinoVersiune('${v.id}')">↶ Revino</button><button class="btn sec mic" onclick="stergeVersiune('${v.id}')">✕</button></div>`).join("") || `<p class="muted">Nicio versiune salvată încă.</p>`}
+    ${lista}
+    ${R.length ? `<p class="muted" style="margin:10px 0 2px"><b>Ore rezervate (libere)</b></p>${R.map((r, i) => `<div class="row" style="align-items:center"><div class="grow" style="font-size:13px">${esc(r.clase.join(", "))} · ${esc(r.zile.join(", "))} · orele ${r.ore.join(", ")} – ${esc(r.motiv)}</div><button class="btn sec mic" onclick="if(confirm('Scoți rezervarea?')){state.meta.rezervate.splice(${i},1);saveState();cacheVer=null;render()}">Scoate rezervarea</button></div>`).join("")}` : ""}
+  </div>`;
 }
 function cardReorganizare(){
   if(!PROPUNERE || state.an !== DATA_INITIAL.an) return "";
@@ -692,7 +799,7 @@ function verifica(){
   const I = index();
   // Clase: R7, maximul de ore pe zi în locație, celule incomplete, total ore (R8)
   for(const cl of state.clase){
-    const c = cl.id, max = state.locatiiMaxOre[cl.locatie] || {};
+    const c = cl.id, max = {}; ZILE.forEach(z => max[z] = maxOre(c, z));
     let total = 0;
     for(const z of ZILE){
       const zi = state.orar[c][z] || {};
@@ -701,7 +808,7 @@ function verifica(){
       total += ore.length;
       if(ore.length && !ore.includes(1)) add("eroare","R7",`${c}, ${z}: nu are ora 1.`,{clasa:c,zi:z,ora:1});
       if(ore.length) for(let h = 1; h < ore[ore.length-1]; h++) if(!ore.includes(h) && h !== 1) add("eroare","R7",`${c}, ${z}: fereastră la ora ${h}.`,{clasa:c,zi:z,ora:h});
-      if(max[z]) ore.filter(h => h > max[z]).forEach(h => add("eroare","Locație",`${c}, ${z}: ora ${h} depășește maximul de ${max[z]} ore pe zi la ${cl.locatie}.`,{clasa:c,zi:z,ora:h}));
+      if(max[z] != null) ore.filter(h => h > max[z]).forEach(h => { const rz = oraRezervata(c, z, h); add("eroare", rz ? "Rezervat" : "Locație", rz ? `${c}, ${z}: ora ${h} e rezervată (${rz.motiv}).` : `${c}, ${z}: ora ${h} depășește maximul de ${max[z]} ore pe zi la ${cl.locatie}.`, {clasa:c,zi:z,ora:h}); });
       // R14: cultură generală – cel mult 2 ore pe zi din aceeași disciplină
       const nCG = {};
       for(const h of ore){ const x = zi[h]; if(x.disc && esteCG(c, x)){ const k = normDisc(x.disc); (nCG[k] ??= {n:0, d:x.disc, h:[]}); nCG[k].n++; nCG[k].h.push(h); } }
@@ -830,9 +937,10 @@ function grilaClasa(c, opt = {}){
     for(const z of ZILE){
       const x = state.orar[c][z][o];
       const cls = ["cel"]; if(!areContinut(x)) cls.push("gol"); if(!opt.print && celulaMutata(c, z, o)) cls.push("mutat");
+      const rez = !areContinut(x) && oraRezervata(c, z, o); if(rez) cls.push("rezervat");
       if(!opt.print){ const p = problemeCelula(c, z, o); if(p) cls.push(p); if(swapSel && swapSel.c === c && swapSel.z === z && String(swapSel.h) === String(o)) cls.push("sel"); }
       const on = opt.print ? "" : `onclick="clickCelula('${c}','${z}',${o})"`;
-      h += `<td class="${cls.join(" ")}" ${on}>${areContinut(x) ? `<div class="disc">${esc(x.disc) || "<i class='rau'>fără disciplină</i>"}</div><div class="prof">${htmlProfi(x) || "<span class='rau'>fără profesor</span>"}</div>` : ""}</td>`;
+      h += `<td class="${cls.join(" ")}" ${on}>${rez ? `🔒 liber<br>${esc(rez.motiv)}` : ""}${areContinut(x) ? `<div class="disc">${esc(x.disc) || "<i class='rau'>fără disciplină</i>"}</div><div class="prof">${htmlProfi(x) || "<span class='rau'>fără profesor</span>"}</div>` : ""}</td>`;
     }
     h += "</tr>";
   }
@@ -847,7 +955,7 @@ function grilaProf(p, opt = {}){
     for(const z of ZILE){
       const L = (zile[z] || {})[o] || [];
       const clase = [...new Set(L.map(x => x.c))];
-      let cls = "cel" + (L.length ? " loc-" + L[0].loc : " gol");
+      let cls = "cel" + (L.length ? " loc-" + L[0].loc : " gol"); if(!opt.print && profMutat(p, z, o)) cls += " mutat";
       if(!opt.print && clase.length > 1 && !(L.length === 2 && compatibile(L[0], L[1]))) cls += " err";
       const on = (!opt.print && L.length) ? `onclick="deschideClasa('${L[0].c}')"` : "";
       h += `<td class="${cls}" ${on}>${L.map(x => `<div class="disc">${esc(x.c)}${x.per !== "T" ? `<span class="per">${x.per === "A" ? "~" : x.per}</span>` : ""}</div><div class="prof">${esc(x.disc)} · ${esc(x.loc)}${opt.print ? " · " + esc(state.clopot[x.loc]?.[z]?.[o] || "") : ""}</div>`).join("")}</td>`;
@@ -933,7 +1041,7 @@ function vClase(){
     <button class="btn sec mic" onclick="tiparesteClase([selClasa])">🖨 Tipărește</button>
     <button class="btn sec mic" onclick="tiparesteClase([selClasa],true)">PDF</button>
   </div>
-  ${grilaClasa(cl.id)}${legenda()}
+  ${bannerCompara()}${grilaClasa(cl.id)}${legenda()}
   ${prob.length ? `<div class="card"><h3>Probleme la ${cl.id}</h3>${prob.map(itemVer).join("")}</div>` : `<div class="card ok">✓ Nicio problemă la ${cl.id}.</div>`}
   <div class="card"><h3>Încadrarea clasei ${cl.id}</h3><div class="scroll"><table><tr><th>Profesor</th><th>Disciplina</th><th>Tip</th><th class="num">Ore/an</th><th class="num">Ore/săpt.</th><th>În orar</th></tr>
   ${incRows.map(r => `<tr><td>${esc(r.p)}</td><td>${esc(r.disciplina)}</td><td>${esc(r.tip)}</td><td class="num">${r.oreAn}</td><td class="num">${fmt(oreSapt(r))}</td><td>${r.inOrar ? "da" : `<span class="muted">${esc(r.motiv || "nu")}</span>`}</td></tr>`).join("")}</table></div></div>`;
@@ -1031,7 +1139,7 @@ function vProf(){
     <div class="kpi"><b>${fmt(incOrar)}</b><span>ore/săpt. în încadrare (în orar)</span></div>
     <div class="kpi"><b>${fmt(norma(p))}</b><span>norme (R10, tot anul)</span></div>
   </div>
-  ${grilaProf(p)}${legenda()}
+  ${bannerCompara()}${grilaProf(p)}${legenda()}
   ${prob.length ? `<div class="card"><h3>Probleme</h3>${prob.map(itemVer).join("")}</div>` : `<div class="card ok">✓ Nicio problemă la ${esc(p)}.</div>`}
   <div class="card"><h3>Încadrarea</h3><div class="scroll"><table><tr><th>Clasa</th><th>Disciplina</th><th>Tip</th><th class="num">Ore/an</th><th class="num">Ore/săpt.</th><th>În orar</th></tr>
   ${incR.map(r => `<tr><td>${esc(r.clasa)}</td><td>${esc(r.disciplina)}</td><td>${esc(r.tip)}</td><td class="num">${r.oreAn}</td><td class="num">${clasa(r.clasa) ? fmt(oreSapt(r)) : "–"}</td><td>${r.inOrar ? "da" : `<span class="muted">${esc(r.motiv || "nu")}</span>`}</td></tr>`).join("")}</table></div></div>`;
@@ -2215,6 +2323,7 @@ function vDate(){
   return `<h2>Date și setări</h2>
   ${cardAni()}
   ${cardExcelPC()}
+  ${cardVersiuni()}
   <div class="card"><h3>Backup (pentru restaurare completă)</h3>
     <p class="muted">Ultimul backup: ${u ? new Date(u).toLocaleString("ro-RO") : "niciodată"}. Backup-ul cuprinde toți anii școlari salvați în acest browser. Pe telefon se deschide meniul de distribuire (alege Google Drive); pe laptop se descarcă fișierul.</p>
     <div class="row"><button class="btn" onclick="backupJSON()">💾 Fă backup (JSON)</button>
@@ -2232,7 +2341,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.9.2 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.10.0 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -2446,7 +2555,7 @@ function pz(){
   return P;
 }
 const pzVizibila = c => pzLoc === "Toate" || clasa(c)?.locatie === pzLoc;
-const pzMax = (c, z) => state.locatiiMaxOre[clasa(c)?.locatie]?.[z] || 7;
+const pzMax = (c, z) => maxOre(c, z) || 7;
 const pzK = x => JSON.stringify(x || null);
 /* Un pachet = cel puțin 3 ore la rând, identice (aceeași disciplină, aceiași profesori) – se mută întreg. */
 function pzBloc(orar, c, z, h){
@@ -2513,7 +2622,7 @@ function pzClasaZi(orar, c, z){
   const cl = clasa(c), zi = orar[c][z] || {}, L = [], add = (nivel, regula, text) => L.push({nivel, regula, text});
   const ore = Object.keys(zi).filter(h => areContinut(zi[h]) && !zi[h].rem).map(Number).sort((a, b) => a - b);
   const max = pzMax(c, z);
-  ore.filter(h => h > max).forEach(h => add("eroare", "Maxim", `${c}: ${z} are cel mult ${max} ore la ${cl.locatie}; ora ${h} nu există.`));
+  ore.filter(h => h > max).forEach(h => add("eroare", "Maxim", oraRezervata(c, z, h) ? `${c}: ${z}, ora ${h} e rezervată (${oraRezervata(c, z, h).motiv}).` : `${c}: ${z} are cel mult ${max} ore la ${cl.locatie}; ora ${h} nu există.`));
   const nCG = {};
   for(const h of ore){ const x = zi[h]; if(x.disc && esteCG(c, x)){ const k = normDisc(x.disc); (nCG[k] ??= {n: 0, d: x.disc}); nCG[k].n++; } }
   Object.values(nCG).filter(v => v.n > 2).forEach(v => add("eroare", "R14", `${c}: ${z} ar avea ${v.n} ore de ${v.d}; la cultura generală sunt maximum 2 pe zi – R14.`));
