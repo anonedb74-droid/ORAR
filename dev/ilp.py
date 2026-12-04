@@ -10,8 +10,8 @@ def normd(t):
 from scipy.optimize import milp, LinearConstraint, Bounds
 from scipy.sparse import coo_matrix
 
-def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_fixati=(), timp=600, lungimi_fixe=False, gap=0.0, zi_fixa=False, libere=(), plafon=None, inghet=(), defixate=None):
-    defixate = defixate or {}
+def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_fixati=(), timp=600, lungimi_fixe=False, gap=0.0, zi_fixa=False, libere=(), plafon=None, inghet=(), defixate=None, ban=None, externe=None):
+    defixate = defixate or {}; ban = ban or set(); externe = externe or {}
     libere = set(libere); plafon = plafon or {}; inghet = set(inghet)
     ZF = lambda c: zi_fixa and c not in libere
     LF = lambda c: (lungimi_fixe or zi_fixa) and c not in libere
@@ -84,6 +84,9 @@ def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_
     X = {}  # (c,k,z,h) -> var
     W = {}  # (c,z,h) -> var sau 1/0
     fixP = collections.defaultdict(list)  # (p,z,h) -> [(c,per)] din celule fixe
+    for p_, L_ in externe.items():
+        for (z_, h_) in L_: fixP[p_, z_, h_].append(('GHILEA', 'T'))
+    loc['GHILEA'] = 'Ghilea'; clop = dict(clop); clop['Ghilea'] = {z_: {str(k_): '%02d:%02d-%02d:%02d' % (8 + k_ - 1, 0, 8 + k_ - 1, 50) for k_ in range(1, 8)} for z_ in Z}
     for c in G0:
         for z in Z:
             n0 = len(G0[c][z])
@@ -101,6 +104,7 @@ def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_
                 for k in tipuri[c]:
                     x = exemplu[k]
                     if ZF(c) and not cntz[c, z][k]: continue
+                    if any((p['p'], z, h) in ban for p in x['prof']): continue
                     if not zile_noi and any(z not in zileProf[p['p']] for p in x['prof']): continue
                     if zile_noi and any(p['p'] in prof_fixati and z not in zileProf[p['p']] for p in x['prof']): continue
                     orig = (i < n0 and not FIX[c][z][i] and tipk(G0[c][z][i]) == k)
