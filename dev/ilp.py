@@ -249,7 +249,8 @@ def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_
                             if l1 == l2: continue
                             a_ = clop[l1][z].get(str(h1)); b_ = clop[l2][z].get(str(h2))
                             if not a_ or not b_: continue
-                            if mins(b_[:5]) - mins(a_[6:]) >= 15: continue
+                            prag = 5 if {l1, l2} == {'Ghilea', 'Șendriceni'} else 15  # R21: Ghilea–Șendriceni 2–4 minute
+                            if mins(b_[:5]) - mins(a_[6:]) >= prag: continue
                             terms = [(v, 1) for v in (v1, v2) if v is not None]
                             con_ineq(con, terms, None, 1 - f1 - f2)
             r = var(cost=W_R2); R.append((p, z, r))
