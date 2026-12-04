@@ -135,7 +135,7 @@ table.plansa td.t.pachet{background:#F4B084;white-space:normal;line-height:1.1}
 table.plansa td.t small{display:block;font-size:8px;color:#333}
 table.plansa td.t{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .leg-plansa span{display:inline-block;padding:2px 8px;margin-right:6px;border:1px solid #999;border-radius:3px;font-size:12px}
-table.plansa tr.inc-zi td,table.plansa tr.inc-zi th{border-top:3px solid #111}
+table.plansa tr.inc-zi td,table.plansa tr.inc-zi th{border-top:4px solid #000}
 table.plansa .gol{background:#fff}
 
 /* 3.5 – Puzzle */
@@ -1249,7 +1249,7 @@ function infoProfCel(p, z, h, L){
   return {cls, parteneri};
 }
 function htmlPlansa(loc, opt = {}){
-  const M = plansaModel(loc), cl = plansaBloc !== "profesori" || opt.print, pr = plansaBloc !== "clase" || opt.print;
+  const M = plansaModel(loc), bl = opt.bloc || plansaBloc, cl = bl !== "profesori" || (opt.print && !opt.bloc), pr = bl !== "clase" || (opt.print && !opt.bloc);
   const nC = M.clase.length, nP = M.profi.length;
   const spanTit = (cl ? 3 + nC : 0) + (cl && pr ? 1 : 0) + (pr ? 3 + nP : 0);
   let h = `<table class="plansa"><tr><td class="tit" colspan="${spanTit}"><span style="float:right">${esc(loc.toUpperCase())}</span>LICEUL TEHNOLOGIC „ALEXANDRU VLAHUȚĂ” ȘENDRICENI &nbsp;·&nbsp; ORAR ${esc(state.an || "2026-2027")}</td></tr>`;
@@ -2419,7 +2419,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.13.0 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.13.1 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -2485,9 +2485,24 @@ function htmlPentru(ce, bw){
   return paginiProf(profCuOre());
 }
 function numeTip(ce){ return ({plansaS:"planșa-Șendriceni", plansaD:"planșa-Dorohoi", clase:"orare-clase", prof:"orare-profesori"})[ce]; }
+function potrivesteA3(){
+  const W = 404 * 96 / 25.4, H = 268 * 96 / 25.4;
+  document.querySelectorAll("#printArea .pagina").forEach(d => { const t = d.querySelector("table.plansa"); if(!t) return; d.style.zoom = ""; const r = t.getBoundingClientRect(); if(r.width) d.style.zoom = Math.min(W / r.width, H / r.height); });
+}
+function paginiPlansaA3(loc, bw){
+  return ["clase", "profesori"].map(b => `<div class="pagina">${htmlPlansa(loc, {print:true, bw, bloc:b, cuProf:plansaCuProf})}${legendaBW(bw)}</div>`).join("");
+}
 function tiparesteCe(pdf){
   const pl = ceTip.startsWith("plansa");
-  if(pl){ const st = document.createElement("style"); st.id = "pagPlansa"; st.textContent = "@page{size:A3 landscape;margin:6mm}"; document.head.appendChild(st); window.addEventListener("afterprint", () => st.remove(), {once:true}); }
+  if(pl){
+    const st = document.createElement("style"); st.id = "pagPlansa"; st.textContent = "@page{size:A3 landscape;margin:8mm} .pagina{overflow:hidden}"; document.head.appendChild(st);
+    window.addEventListener("afterprint", () => st.remove(), {once:true});
+    $("#printArea").className = albNegru ? "bw" : ""; $("#printArea").innerHTML = paginiPlansaA3(ceTip === "plansaS" ? "Șendriceni" : "Dorohoi", albNegru);
+    $("#printArea").style.display = "block"; potrivesteA3(); $("#printArea").style.display = "";
+    if(pdf) toast("În fereastra de tipărire alege „Salvează ca PDF”, hârtie A3, scară 100%.");
+    setTimeout(() => window.print(), pdf ? 600 : 50);
+    return;
+  }
   tipareste(htmlPentru(ceTip, albNegru), pdf);
 }
 async function salveazaPaginaWeb(){
