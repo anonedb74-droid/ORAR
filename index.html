@@ -184,6 +184,10 @@ table.pz td.c.mutat{background:#FFF7D6}
 table.pz td.c.err{background:#FDE2DF} table.pz td.c.warn{background:#FFF1C9}
 table.pz td.c.marc{box-shadow:inset 0 0 0 3px #7B4FD6}
 table.pz td.c.ph{box-shadow:inset 0 0 0 3px var(--infield)}
+table.pz th.cl{cursor:pointer} table.pz th.cl.ch{background:#F6C28B!important}
+table.pz td.c.col-ch:not(.err):not(.warn):not(.pz-ok){background:#FFF3E3}
+table.pz td.c.col-ch{box-shadow:inset 2px 0 0 #E07B00,inset -2px 0 0 #E07B00}
+table.pz td.t.ch{box-shadow:inset 0 0 0 3px #E07B00;background-image:linear-gradient(rgba(224,123,0,.22),rgba(224,123,0,.22))}
 table.pz td.c.pz-ok{background:#CDEBD6!important}
 table.pz td.c.pz-mai{background:#FFE9A8!important}
 table.pz td.c.pz-nu{background:#F8D0CB!important;cursor:not-allowed}
@@ -2222,7 +2226,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.6 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.6.1 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -2423,7 +2427,7 @@ async function exportExcel(){
    Ora peste care dai merge în PARCARE (jos); „Aranjează parcarea”
    caută singur locuri care respectă regulile.
    ============================================================ */
-let pzTot = false, pzDinProf = false, pzVed = "ambele", pzLoc = "Șendriceni", pzSel = null, pzHarta = null, pzMsg = null, pzProfHL = null, pzMarc = new Set();
+let pzTot = false, pzDinProf = false, pzVed = "ambele", pzLoc = "Șendriceni", pzSel = null, pzHarta = null, pzMsg = null, pzProfHL = null, pzClsHL = null, pzMarc = new Set();
 let pzUndo = [], pzRedo = [], pzMod = "parcare", pzPachete = true, pzDrag = false, pzLat = false, pzRaport = 60;
 const pzHash = s => { let h = 0; for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
 const PZ_FARA = new Set(["R8","Încadrare","Plan"]); // în ciornă lipsesc ore (sunt în parcare) – nu le arătăm ca erori
@@ -2709,6 +2713,7 @@ function pzArataP(td){
   }
   pzArata(pzItem(pz(), pzSel).c, td.dataset.z, +td.dataset.h);
 }
+function pzCH(c){ pzClsHL = pzClsHL === c ? null : c; render(); }
 function pzPH(p){ pzProfHL = pzProfHL === p ? null : p; render(); }
 
 /* „Aranjează parcarea”: pentru fiecare oră din parcare caută cel mai bun loc liber care respectă regulile;
@@ -2807,7 +2812,7 @@ function vPuzzle(){
   const alterat = P.baza !== pzHash(JSON.stringify(state.orar));
   const loc1 = pzLoc === "Toate" ? null : pzLoc;
   // tabelul claselor
-  let tc = `<table class="pz"><thead><tr><th class="zi s1">ZIUA</th><th class="nr s2"></th><th class="tm s3">${loc1 ? "ORELE" : ""}</th>${clase.map(c => `<th class="cl"><div>${esc(c.id)}</div><small>${esc(eticheta(c))}</small>${pzLoc === "Toate" ? `<small class="tag ${c.locatie}">${c.locatie}</small>` : ""}</th>`).join("")}</tr></thead><tbody>`;
+  let tc = `<table class="pz"><thead><tr><th class="zi s1">ZIUA</th><th class="nr s2"></th><th class="tm s3">${loc1 ? "ORELE" : ""}</th>${clase.map(c => `<th class="cl ${pzClsHL === c.id ? "ch" : ""}" data-c="${esc(c.id)}" onclick="pzCH(this.dataset.c)" title="Atinge ca să vezi clasa ${esc(c.id)} în altă culoare, și în orarul profesorilor"><div>${esc(c.id)}</div><small>${esc(eticheta(c))}</small>${pzLoc === "Toate" ? `<small class="tag ${c.locatie}">${c.locatie}</small>` : ""}</th>`).join("")}</tr></thead><tbody>`;
   const solo = pzVed === "profesori";
   let tp = `<table class="pz"><thead><tr>${solo ? `<th class="zi s1">ZIUA</th><th class="nr s2"></th><th class="tm s3">${loc1 ? "ORELE" : ""}</th>` : `<th class="nr s1"></th>`}${profi.map(p => `<th class="pn ${pzProfHL === p ? "ph" : ""}" data-p="${esc(p)}" onclick="pzPH(this.dataset.p)" title="${esc(p)} – atinge ca să-i vezi orele în planșa claselor">${esc(scurt(p))}</th>`).join("")}</tr></thead><tbody>`;
   for(const {z, n} of randuri){
@@ -2821,6 +2826,7 @@ function vPuzzle(){
         if(pzK(x) !== pzK(state.orar[c.id]?.[z]?.[h])) cls.push("mutat");
         if(verCel[k]) cls.push(verCel[k]); if(pzMarc.has(k)) cls.push("marc");
         if(pzProfHL && x?.prof?.some(q => q.p === pzProfHL)) cls.push("ph");
+        if(pzClsHL === c.id) cls.push("col-ch");
         const ev = `data-k="${esc(k)}" onclick="pzClick('${c.id}','${z}',${h})" ondragover="event.preventDefault()" ondragenter="pzArata('${c.id}','${z}',${h})" ondrop="event.preventDefault();pzDrop('${c.id}','${z}',${h})" onmouseenter="pzArata('${c.id}','${z}',${h})"`;
         tc += `<td class="${cls.join(" ")}" ${ev} ${are ? `draggable="true" ondragstart="pzDS(event,'${c.id}','${z}',${h})" ondragend="pzDE()" ondblclick="pzSel=pzSelGrid('${c.id}','${z}',${h});pzParcheaza()" title="${esc((x.disc || "") + " — " + (x.prof || []).map(q => q.p + (q.per !== "T" ? " (" + PERIOADE[q.per] + ")" : "")).join(", "))}"` : ""}><div class="in">${are ? `<span class="d">${esc(x.disc || "?")}</span><span class="p">${htmlProfi(x)}</span>` : ""}</div></td>`;
       }
@@ -2830,7 +2836,8 @@ function vPuzzle(){
         const L = occ[p]?.[z]?.[h] || [];
         let conf = false; for(let i = 0; i < L.length; i++) for(let j = i + 1; j < L.length; j++) if(L[i].c !== L[j].c && !compatibile(L[i], L[j])) conf = true;
         const locuri = new Set(L.map(x => x.loc));
-        const cls = !L.length ? "" : conf ? "conf" : locuri.has("Dorohoi") && !locuri.has("Șendriceni") ? "locD" : "locS";
+        let cls = !L.length ? "" : conf ? "conf" : locuri.has("Dorohoi") && !locuri.has("Șendriceni") ? "locD" : "locS";
+        if(pzClsHL && L.some(x => x.c === pzClsHL)) cls += " ch";
         tp += `<td class="t ${cls} ${pzProfHL === p ? "ph" : ""}" data-p="${esc(p)}" data-z="${z}" data-h="${h}" onclick="pzClickP(this)" ondragover="event.preventDefault()" ondragenter="pzArataP(this)" onmouseenter="pzArataP(this)" ondrop="event.preventDefault();pzDropP(this)" ${L.length ? `draggable="true" ondragstart="pzDSP(event,this)" ondragend="pzDE()"` : ""} title="${esc(p + ", " + z + ", ora " + h + (L.length ? ": " + L.map(x => x.c + " – " + x.disc + " (" + x.loc + ")").join("; ") : " – liber"))}${conf ? " · SUPRAPUNERE" : ""}">${L.map(codProf).join(" ")}</td>`;
       }
       tp += "</tr>";
