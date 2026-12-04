@@ -139,20 +139,19 @@ body.lat nav{display:none}
 .pz-col>.pz-st,.pz-col>.pz-dr{flex:1;overflow:auto;min-height:0}
 .pz-sus{overflow-x:auto;overflow-y:hidden;height:16px;flex:none;border-bottom:1px solid var(--border);background:#F5F7FA}
 .pz-sus>div{height:1px}
-.pz-wrap.tot table.pz thead th{height:64px}
+.pz-wrap.tot table.pz thead th{height:108px}
 .pz-wrap.tot table.pz th.cl div{font-size:14px}
 .pz-wrap.tot table.pz th.cl small{display:none}
-.pz-wrap.tot table.pz th.pn{font-size:9px}
+.pz-wrap.tot table.pz th.pn{font-size:12px}
 .pz-wrap.tot table.pz tbody td,.pz-wrap.tot table.pz tbody th{height:var(--rh,38px)}
 .pz-wrap.tot table.pz td.c .in{height:calc(var(--rh,38px) - 1px)}
 .pz-wrap.tot table.pz th.cl,.pz-wrap.tot table.pz td.c{width:var(--cw,100px)!important;min-width:var(--cw,100px)!important;max-width:var(--cw,100px)!important}
 .pz-wrap.tot table.pz th.pn,.pz-wrap.tot table.pz td.t{width:var(--pw,30px)!important;min-width:var(--pw,30px)!important;max-width:var(--pw,30px)!important}
 .pz-wrap.tot table.pz tbody .zi{font-size:9px;letter-spacing:0;overflow:hidden}
 .pz-wrap.tot table.pz td,.pz-wrap.tot table.pz tbody th{line-height:1}
-.pz-wrap.tot table.pz td.t{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.pz-wrap.tot table.pz td.t{white-space:nowrap;overflow:hidden;text-overflow:clip;font-weight:700;font-size:clamp(8px, min(calc(var(--pw,30px) * .34), calc(var(--rh,38px) * .66)), 17px)}
 .pz-wrap.tot .mic table.pz td.c .p{display:none}
 .pz-wrap.tot .mic table.pz td.c .d{font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pz-wrap.tot .mic table.pz td.t{font-size:9px;font-weight:700}
 .pz-wrap.tot .mic table.pz .tm{font-size:8px}
 .pz-wrap.tot .mic table.pz tbody .zi{font-size:8px}
 .pz-wrap.tot .mic table.pz .nr{font-size:9px}
@@ -160,7 +159,7 @@ body.lat nav{display:none}
 .pz-bara .sep{width:1px;height:24px;background:var(--border);margin:0 4px}
 table.pz{border-collapse:separate;border-spacing:0;width:auto;font-family:Calibri,"Segoe UI",Inter,sans-serif;table-layout:fixed;border-left:1px solid #9AA4B1}
 table.pz th,table.pz td{border:0;border-right:1px solid #9AA4B1;border-bottom:1px solid #9AA4B1;padding:0;font-size:11px;text-align:center;vertical-align:middle}
-table.pz thead th{height:84px;background:#E0E0E0;position:sticky;top:0;z-index:3}
+table.pz thead th{height:108px;background:#E0E0E0;position:sticky;top:0;z-index:3}
 table.pz .s1,table.pz .s2,table.pz .s3{position:sticky;z-index:2}
 table.pz .s1{left:0}table.pz .s2{left:22px}table.pz .s3{left:42px}
 table.pz thead .s1,table.pz thead .s2,table.pz thead .s3{z-index:4}
@@ -194,7 +193,7 @@ table.pz td.c.pz-nu{background:#F8D0CB!important;cursor:not-allowed}
 table.pz td.c.pz-nu .in{opacity:.55}
 table.pz td.c.sel{background:#FFF0B3!important;box-shadow:inset 0 0 0 3px var(--track)}
 table.pz td.c.hover{outline:3px solid var(--infield);outline-offset:-3px}
-table.pz th.pn{writing-mode:vertical-rl;transform:rotate(180deg);width:30px;min-width:30px;font-size:10px;cursor:pointer;white-space:nowrap;font-weight:700}
+table.pz th.pn{writing-mode:vertical-rl;transform:rotate(180deg);width:30px;min-width:30px;font-size:13px;cursor:pointer;white-space:nowrap;font-weight:700}
 table.pz th.pn.hl{background:var(--track)} table.pz th.pn.ph{background:#C9D6E6}
 table.pz td.t{width:30px;min-width:30px;font-size:11px;font-weight:700;line-height:1.05;overflow:hidden}
 table.pz td.t{cursor:pointer}
@@ -2233,7 +2232,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.9.1 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.9.2 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
