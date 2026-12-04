@@ -132,6 +132,69 @@ table.plansa td.t{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 table.plansa tr.inc-zi td,table.plansa tr.inc-zi th{border-top:3px solid #111}
 table.plansa .gol{background:#fff}
 
+/* 3.5 – Puzzle */
+body.lat nav{display:none}
+.pz-wrap{display:flex;gap:8px;align-items:stretch;height:520px}
+.pz-wrap>div{background:#fff;border:1px solid var(--border);border-radius:10px;min-width:0;overflow:auto;height:100%}
+.pz-bara{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.pz-bara .sep{width:1px;height:24px;background:var(--border);margin:0 4px}
+table.pz{border-collapse:separate;border-spacing:0;width:auto;font-family:Calibri,"Segoe UI",Inter,sans-serif;table-layout:fixed;border-left:1px solid #9AA4B1}
+table.pz th,table.pz td{border:0;border-right:1px solid #9AA4B1;border-bottom:1px solid #9AA4B1;padding:0;font-size:11px;text-align:center;vertical-align:middle}
+table.pz thead th{height:84px;background:#E0E0E0;position:sticky;top:0;z-index:3}
+table.pz .s1,table.pz .s2,table.pz .s3{position:sticky;z-index:2}
+table.pz .s1{left:0}table.pz .s2{left:22px}table.pz .s3{left:42px}
+table.pz thead .s1,table.pz thead .s2,table.pz thead .s3{z-index:4}
+table.pz tbody td,table.pz tbody th{height:38px}
+table.pz .zi{writing-mode:vertical-rl;transform:rotate(180deg);width:22px;min-width:22px;background:#BFBFBF;font-weight:700;letter-spacing:.08em;font-size:12px}
+table.pz .nr{width:20px;min-width:20px;font-weight:700;background:#fff}
+table.pz .tm{width:62px;min-width:62px;font-size:10px;background:#EEF2F6;white-space:nowrap}
+table.pz th.cl{width:100px;min-width:100px;max-width:100px;vertical-align:bottom;padding:2px}
+table.pz th.cl div{font-size:18px;font-weight:700}
+table.pz th.cl small{display:block;font-size:9px;font-weight:400;line-height:1.1;max-height:42px;overflow:hidden}
+table.pz td.c{width:100px;min-width:100px;max-width:100px;cursor:pointer;background:#fff;user-select:none}
+table.pz td.c .in{height:37px;overflow:hidden;padding:1px 3px;line-height:1.12;display:flex;flex-direction:column;justify-content:center}
+table.pz td.c .d{font-weight:700;text-transform:uppercase;font-size:9.5px}
+table.pz td.c .p{font-size:9px;color:#444}
+table.pz td.c[draggable=true]{cursor:grab}
+table.pz tr.inc td,table.pz tr.inc th{border-top:3px solid #111}
+table.pz thead th{border-bottom:2px solid #555}
+table.pz td.c.gol{background:#FAFBFC}
+table.pz td.c.nuex{background:repeating-linear-gradient(45deg,#F1F3F6,#F1F3F6 4px,#E3E7EC 4px,#E3E7EC 8px)}
+table.pz td.c.mutat{background:#FFF7D6}
+table.pz td.c.err{background:#FDE2DF} table.pz td.c.warn{background:#FFF1C9}
+table.pz td.c.marc{box-shadow:inset 0 0 0 3px #7B4FD6}
+table.pz td.c.ph{box-shadow:inset 0 0 0 3px var(--infield)}
+table.pz td.c.pz-ok{background:#CDEBD6!important}
+table.pz td.c.pz-mai{background:#FFE9A8!important}
+table.pz td.c.pz-nu{background:#F8D0CB!important;cursor:not-allowed}
+table.pz td.c.pz-nu .in{opacity:.55}
+table.pz td.c.sel{background:#FFF0B3!important;box-shadow:inset 0 0 0 3px var(--track)}
+table.pz td.c.hover{outline:3px solid var(--infield);outline-offset:-3px}
+table.pz th.pn{writing-mode:vertical-rl;transform:rotate(180deg);width:30px;min-width:30px;font-size:10px;cursor:pointer;white-space:nowrap;font-weight:700}
+table.pz th.pn.hl{background:var(--track)} table.pz th.pn.ph{background:#C9D6E6}
+table.pz td.t{width:30px;min-width:30px;font-size:9px;line-height:1.05;overflow:hidden}
+table.pz td.t.locD{background:#9BC2E6} table.pz td.t.locS{background:#A9D08E}
+table.pz td.t.conf{background:#E74C3C;color:#fff;font-weight:700}
+table.pz td.t.hl{box-shadow:inset 0 0 0 2px var(--track)}
+table.pz td.t.ph{box-shadow:inset 0 0 0 2px var(--infield)}
+table.pz td.t{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pz-park{position:sticky;bottom:0;z-index:15;background:#FFFDF5;border:2px dashed var(--track);border-radius:12px;padding:6px 10px;margin-top:8px;box-shadow:0 -4px 14px rgba(0,0,0,.1)}
+.pz-park.peste{background:#FFEFB0;border-style:solid}
+.pz-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;max-height:76px;overflow:auto}
+.pz-chip{background:#fff;border:1px solid #C9B36A;border-left:5px solid #A9D08E;border-radius:8px;padding:3px 8px;font-size:12px;cursor:grab;max-width:230px;line-height:1.2}
+.pz-chip.D{border-left-color:#9BC2E6}
+.pz-chip b{display:block;font-size:11px}
+.pz-chip .muted{font-size:11px}
+.pz-chip.sel{outline:3px solid var(--track);background:#FFF9E5}
+.pz-chip.alt{opacity:.6}
+.pz-chip .m{color:var(--danger)}
+.pz-msg{border-radius:8px;padding:5px 10px;margin-bottom:6px;font-size:13px;max-height:72px;overflow:auto}
+.pz-msg.err{background:#FDE2DF;border:1px solid #E9A49B}
+.pz-msg.ok{background:#E3F3E8;border:1px solid #A9D7B6}
+.pz-msg.warn{background:#FFF4CC;border:1px solid #E8D48A}
+.pz-msg.info{background:#EEF2F6;border:1px solid var(--border)}
+.pz-msg ul{margin:3px 0 0 18px;padding:0}
+
 @media (max-width:820px){
   #menuBtn{display:block}
   nav{position:fixed;top:0;left:0;bottom:0;z-index:40;transform:translateX(-105%);transition:transform .2s;box-shadow:2px 0 12px rgba(0,0,0,.2);padding-top:70px;width:240px}
@@ -188,6 +251,7 @@ const TABURI = [
   {id:"clase", t:"Orar pe clase", i:"🏫"},
   {id:"prof", t:"Orar pe profesori", i:"👤"},
   {id:"plansa", t:"Planșa (ca în Excel)", i:"🗂"},
+  {id:"puzzle", t:"Puzzle (mută orele)", i:"🧩"},
   {id:"cls", t:"Clase și planuri", i:"🎓"},
   {id:"profi", t:"Profesori și încadrare", i:"🧑‍🏫"},
   {id:"nec", t:"Necesar pe discipline", i:"📈"},
@@ -697,8 +761,9 @@ function render(){
   $("#selAn").innerHTML = totiAnii().map(a => `<option value="${esc(a)}" ${a === state.an ? "selected" : ""}>${esc(a)}</option>`).join("") + `<option value="__nou">➕ An școlar nou…</option>`;
   if(selClasa && !clasa(selClasa)) selClasa = null;
   if(selProf && !state.profesori.includes(selProf)) selProf = null;
-  const f = {azi:vAzi, dash:vDash, clase:vClase, prof:vProf, plansa:vPlansa, cls:vCls, profi:vProfi, nec:vNec, norme:vNorme, inc:vInc, ver:vVer, reg:vReg, date:vDate}[tab] || vAzi;
+  const f = {azi:vAzi, dash:vDash, clase:vClase, prof:vProf, plansa:vPlansa, puzzle:vPuzzle, cls:vCls, profi:vProfi, nec:vNec, norme:vNorme, inc:vInc, ver:vVer, reg:vReg, date:vDate}[tab] || vAzi;
   $("#main").innerHTML = bannerBackup() + f();
+  pzDupaRender();
   window.scrollTo(0, y);
 }
 function bannerBackup(){
@@ -2122,7 +2187,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.4 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.5 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -2315,6 +2380,476 @@ async function exportExcel(){
   try{ await trimiteFisier(construiesteExcel(), `orar-${dataFis()}.xlsx`); toast("Excel creat."); }
   catch(e){ toast("Exportul nu a reușit: " + e.message); }
 }
+
+/* ============================================================
+   3.5 – PUZZLE: muți orele cu mouse-ul pe planșă (ca în Excel)
+   Lucrezi pe o CIORNĂ (state.meta.puzzle), nu pe orarul adevărat.
+   „Aplică în orar” copiază ciorna în state.orar.
+   Ora peste care dai merge în PARCARE (jos); „Aranjează parcarea”
+   caută singur locuri care respectă regulile.
+   ============================================================ */
+let pzLoc = "Șendriceni", pzSel = null, pzHarta = null, pzMsg = null, pzProfHL = null, pzMarc = new Set();
+let pzUndo = [], pzRedo = [], pzMod = "parcare", pzPachete = true, pzDrag = false, pzLat = false, pzRaport = 60;
+const pzHash = s => { let h = 0; for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
+const PZ_FARA = new Set(["R8","Încadrare","Plan"]); // în ciornă lipsesc ore (sunt în parcare) – nu le arătăm ca erori
+const PZ_MOTIV = {Suprapunere:"profesorul are deja altă oră atunci", Maxim:"ar depăși maximul de ore pe zi", R14:"ar fi a 3-a oră din aceeași disciplină în aceeași zi", R15:"profesorul ar merge dus-întors între locații", R16:"nu rămân 15 minute pentru drum"};
+
+function pz(){
+  if(!state.meta.puzzle) state.meta.puzzle = {orar: clone(state.orar), parcare: [], baza: pzHash(JSON.stringify(state.orar)), nr: 0};
+  const P = state.meta.puzzle;
+  for(const cl of state.clase){ P.orar[cl.id] ??= {}; for(const z of ZILE) P.orar[cl.id][z] ??= {}; }
+  return P;
+}
+const pzVizibila = c => pzLoc === "Toate" || clasa(c)?.locatie === pzLoc;
+const pzMax = (c, z) => state.locatiiMaxOre[clasa(c)?.locatie]?.[z] || 7;
+const pzK = x => JSON.stringify(x || null);
+/* Un pachet = cel puțin 3 ore la rând, identice (aceeași disciplină, aceiași profesori) – se mută întreg. */
+function pzBloc(orar, c, z, h){
+  h = +h; const zi = orar[c][z];
+  if(!pzPachete || !areContinut(zi[h])) return [h, h];
+  const k = pzK(zi[h]); let a = h, b = h;
+  while(areContinut(zi[a - 1]) && pzK(zi[a - 1]) === k) a--;
+  while(areContinut(zi[b + 1]) && pzK(zi[b + 1]) === k) b++;
+  return b - a + 1 >= 3 ? [a, b] : [h, h];
+}
+function pzItem(B, sel){
+  if(sel.src === "park"){ const e = B.parcare[sel.i]; return {c: e.c, len: e.len, cel: e.cel}; }
+  return {c: sel.c, len: sel.b - sel.a + 1, cel: B.orar[sel.c][sel.z][sel.a]};
+}
+const pzNume = (cel, len) => `${esc(cel.disc || "fără disciplină")}${(cel.prof || []).length ? " (" + cel.prof.map(p => esc(scurt(p.p))).join(", ") + ")" : ""}${len > 1 ? ` – pachet de ${len} ore` : ""}`;
+
+/* Cine e unde: profesor → zi → oră → [{c, per, disc, loc}] */
+let pzOccC = {o: null, occ: null};
+function pzIndex(orar){
+  if(pzOccC.o === orar) return pzOccC.occ;
+  const occ = {};
+  for(const cl of state.clase) for(const z of ZILE) for(const [h, x] of Object.entries(orar[cl.id]?.[z] || {})) for(const pr of (x?.prof || []))
+    (((occ[pr.p] ??= {})[z] ??= {})[h] ??= []).push({c: cl.id, per: pr.per, disc: x.disc, loc: cl.locatie});
+  pzOccC = {o: orar, occ};
+  return occ;
+}
+function pzIndexNou(orar){ const v = pzOccC; pzOccC = {o: null}; const r = pzIndex(orar); pzOccC = v; return r; }
+
+/* Problemele unui profesor într-o zi (aceleași reguli ca în Verificări). */
+function pzProfZi(occ, p, z){
+  const zi = occ[p]?.[z] || {}, L = [], add = (nivel, regula, text) => L.push({nivel, regula, text});
+  const locuri = new Set();
+  for(const h of Object.keys(zi)){
+    const X = zi[h]; X.forEach(x => locuri.add(x.loc));
+    for(let i = 0; i < X.length; i++) for(let j = i + 1; j < X.length; j++){
+      if(X[i].c === X[j].c || compatibile(X[i], X[j])) continue;
+      const cl2 = [X[i].c, X[j].c].sort().join(" și ");
+      if(X[i].per === "A" && X[j].per === "A") add("avertisment", "Suprapunere", `${p}: ${z}, ora ${h}, alternanță la ${cl2} – verifică perioadele.`);
+      else add("eroare", "Suprapunere", `${p} ar fi în același timp la ${cl2} (${z}, ora ${h}).`);
+    }
+  }
+  const ocupate = Object.keys(zi).filter(h => zi[h].length).map(Number).sort((a, b) => a - b);
+  if(locuri.size > 1){
+    add("avertisment", "R2", `${p}: ${z} ar avea ore și la Dorohoi, și la Șendriceni (R2).`);
+    const sec = ocupate.map(h => zi[h][0].loc); let sch = 0;
+    for(let i = 1; i < sec.length; i++) if(sec[i] !== sec[i - 1]) sch++;
+    if(sch > 1) add("eroare", "R15", `${p}: ${z} ar merge dus-întors între locații (${sec.map(l => l[0]).join("→")}) – R15.`);
+    const min = t => t ? (+t.slice(0, 2)) * 60 + (+t.slice(3, 5)) : NaN;
+    for(let i = 1; i < ocupate.length; i++){
+      const la = sec[i - 1], lb = sec[i]; if(la === lb) continue;
+      const h1 = ocupate[i - 1], h2 = ocupate[i];
+      const sf = min((state.clopot[la]?.[z]?.[h1] || "").slice(6)), st = min((state.clopot[lb]?.[z]?.[h2] || "").slice(0, 5));
+      if(!isNaN(sf) && !isNaN(st) && st - sf < 15) add("eroare", "R16", `${p}: ${z}, ${la} ora ${h1} → ${lb} ora ${h2}: ${st - sf < 0 ? "orele se suprapun" : "doar " + (st - sf) + " minute"} pentru drum (trebuie 15) – R16.`);
+      if(la === "Dorohoi" && lb === "Șendriceni") add("avertisment", "R17", `${p}: ${z} ar merge de la Dorohoi la Șendriceni (de preferat invers) – R17.`);
+    }
+  }
+  const goluri = [];
+  for(let h = ocupate[0]; h < ocupate[ocupate.length - 1]; h++) if(!ocupate.includes(h)) goluri.push(h);
+  if(goluri.length) add("avertisment", "R13", `${p}: ${z} ar avea fereastră (ora ${goluri.join(", ")}) – R13.`);
+  return L;
+}
+/* Problemele unei clase într-o zi: maximul de ore, R14, R7. */
+function pzClasaZi(orar, c, z){
+  const cl = clasa(c), zi = orar[c][z] || {}, L = [], add = (nivel, regula, text) => L.push({nivel, regula, text});
+  const ore = Object.keys(zi).filter(h => areContinut(zi[h])).map(Number).sort((a, b) => a - b);
+  const max = pzMax(c, z);
+  ore.filter(h => h > max).forEach(h => add("eroare", "Maxim", `${c}: ${z} are cel mult ${max} ore la ${cl.locatie}; ora ${h} nu există.`));
+  const nCG = {};
+  for(const h of ore){ const x = zi[h]; if(x.disc && esteCG(c, x)){ const k = normDisc(x.disc); (nCG[k] ??= {n: 0, d: x.disc}); nCG[k].n++; } }
+  Object.values(nCG).filter(v => v.n > 2).forEach(v => add("eroare", "R14", `${c}: ${z} ar avea ${v.n} ore de ${v.d}; la cultura generală sunt maximum 2 pe zi – R14.`));
+  if(ore.length && !ore.includes(1)) add("avertisment", "R7", `${c}: ${z} nu mai începe cu ora 1 – R7.`);
+  for(let h = 2; h < (ore[ore.length - 1] || 0); h++) if(!ore.includes(h)) add("avertisment", "R7", `${c}: ${z} rămâne cu oră liberă la ora ${h} – R7.`);
+  return L;
+}
+
+/* Ce se întâmplă dacă pun ora aleasă la (z, h): ciorna nouă + orele deplasate. */
+function pzSimuleaza(B, sel, z, h, mod){
+  const it = pzItem(B, sel), c = it.c, len = it.len;
+  const orar = {...B.orar}; orar[c] = clone(B.orar[c]);
+  if(sel.src === "grid") for(let k = sel.a; k <= sel.b; k++) delete orar[c][sel.z][k];
+  const dep = [], vazut = new Set();
+  for(let k = h; k < h + len; k++){
+    if(vazut.has(k) || !areContinut(orar[c][z][k])) continue;
+    const [a, b] = pzBloc(orar, c, z, k);
+    for(let j = a; j <= b; j++) vazut.add(j);
+    dep.push({z, a, b, cel: orar[c][z][k]});
+  }
+  dep.forEach(d => { for(let j = d.a; j <= d.b; j++) delete orar[c][z][j]; });
+  for(let k = h; k < h + len; k++) orar[c][z][k] = clone(it.cel);
+  let schimb = false;
+  if(mod === "schimb" && sel.src === "grid" && dep.length === 1 && dep[0].b - dep[0].a + 1 === len){
+    let liber = true; for(let j = 0; j < len; j++) if(areContinut(orar[c][sel.z][sel.a + j])) liber = false;
+    if(liber){ for(let j = 0; j < len; j++) orar[c][sel.z][sel.a + j] = clone(dep[0].cel); schimb = true; }
+  }
+  const parcareNoua = schimb ? [] : dep.map(d => ({c, z0: d.z, h0: d.a, len: d.b - d.a + 1, cel: clone(d.cel)}));
+  return {orar, it, z, h, len, dep, schimb, parcareNoua};
+}
+/* Verificarea mutării: doar problemele NOI (cele care existau deja nu blochează). */
+function pzVerifica(B, sel, z, h, mod){
+  const S = pzSimuleaza(B, sel, z, h, mod), c = S.it.c;
+  const profi = new Set(); [S.it.cel, ...S.dep.map(d => d.cel)].forEach(x => (x.prof || []).forEach(p => profi.add(p.p)));
+  const zile = new Set([z]); if(sel.src === "grid") zile.add(sel.z);
+  return {S, ...pzDif(B, S.orar, c, profi, zile)};
+}
+/* Ce rămâne în urmă când ora pleacă de la locul ei (le arătăm o singură dată, nu la fiecare căsuță). */
+function pzPlecare(B, sel){
+  if(sel.src !== "grid") return [];
+  const orar = {...B.orar}; orar[sel.c] = clone(B.orar[sel.c]);
+  for(let k = sel.a; k <= sel.b; k++) delete orar[sel.c][sel.z][k];
+  const cel = B.orar[sel.c][sel.z][sel.a];
+  return pzDif(B, orar, sel.c, new Set((cel.prof || []).map(p => p.p)), new Set([sel.z])).warn;
+}
+function pzDif(B, orarNou, c, profi, zile){
+  const occA = pzIndex(B.orar), occB = pzIndexNou(orarNou);
+  const inainte = new Set(), dupa = [];
+  for(const p of profi) for(const d of zile){ pzProfZi(occA, p, d).forEach(x => inainte.add(x.text)); dupa.push(...pzProfZi(occB, p, d)); }
+  for(const d of zile){ pzClasaZi(B.orar, c, d).forEach(x => inainte.add(x.text)); dupa.push(...pzClasaZi(orarNou, c, d)); }
+  const vaz = new Set(), noi = dupa.filter(x => !inainte.has(x.text) && !vaz.has(x.text) && vaz.add(x.text));
+  return {err: noi.filter(x => x.nivel === "eroare"), warn: noi.filter(x => x.nivel !== "eroare")};
+}
+function pzCalcHarta(sel){
+  const P = pz(), it = pzItem(P, sel), map = {};
+  const plecare = pzPlecare(P, sel), pl = new Set(plecare.map(x => x.text));
+  for(const z of ZILE) for(let h = 1; h <= 7; h++){
+    if(sel.src === "grid" && z === sel.z && h === sel.a) continue; // locul de unde a plecat
+    const r = pzVerifica(P, sel, z, h, pzMod);
+    r.toate = r.warn; r.warn = r.warn.filter(x => !pl.has(x.text));
+    map[z + "|" + h] = r;
+  }
+  return {c: it.c, map, plecare};
+}
+
+/* ---------- acțiuni ---------- */
+function pzSnap(){ const P = pz(); pzUndo.push(JSON.stringify({orar: P.orar, parcare: P.parcare})); if(pzUndo.length > 40) pzUndo.shift(); pzRedo = []; }
+function pzAnuleaza(){
+  if(!pzUndo.length) return toast("Nu e nimic de anulat în ciornă.");
+  const P = pz(); pzRedo.push(JSON.stringify({orar: P.orar, parcare: P.parcare}));
+  Object.assign(P, JSON.parse(pzUndo.pop())); pzReset(); pzMsg = {tip: "info", t: "↶ Am anulat ultima mutare."}; saveState(); render();
+}
+function pzReface(){
+  if(!pzRedo.length) return toast("Nu e nimic de refăcut.");
+  const P = pz(); pzUndo.push(JSON.stringify({orar: P.orar, parcare: P.parcare}));
+  Object.assign(P, JSON.parse(pzRedo.pop())); pzReset(); pzMsg = {tip: "info", t: "↷ Am refăcut mutarea."}; saveState(); render();
+}
+function pzReset(){ pzSel = null; pzHarta = null; pzMarc = new Set(); }
+function pzAlege(sel){
+  pzSel = sel; pzHarta = pzCalcHarta(sel);
+  const P = pz(), it = pzItem(P, sel);
+  const n = Object.values(pzHarta.map).filter(r => !r.err.length).length;
+  pzMsg = {tip: "info", t: `Ai luat <b>${esc(it.c)} · ${pzNume(it.cel, it.len)}</b>. În coloana ${esc(it.c)}: <span style="background:#DFF3E4;padding:0 4px">verde</span> = se poate, <span style="background:#FFF1C9;padding:0 4px">galben</span> = se poate, cu atenționări, <span style="background:#F8D0CB;padding:0 4px">roșu</span> = nu se poate. ${n ? n + " locuri posibile." : "<b class='rau'>Niciun loc posibil acum.</b>"}${pzHarta.plecare.length ? ` <i>Când pleacă de aici: ${pzHarta.plecare.map(x => esc(x.text)).join(" ")}</i>` : ""} Treci cu mouse-ul peste o căsuță ca să vezi de ce. Ca s-o scoți, las-o în PARCARE.`};
+}
+function pzSelGrid(c, z, h){ const [a, b] = pzBloc(pz().orar, c, z, h); return {src: "grid", c, z, a, b}; }
+function pzClick(c, z, h){
+  const P = pz();
+  if(!pzSel){ if(!areContinut(P.orar[c][z][h])) return; pzMarc = new Set(); pzAlege(pzSelGrid(c, z, h)); render(); return; }
+  if(pzSel.src === "grid" && pzSel.c === c && pzSel.z === z && h >= pzSel.a && h <= pzSel.b){ pzReset(); pzMsg = null; render(); return; }
+  pzTinta(c, z, h);
+}
+function pzTinta(c, z, h, forta){
+  const P = pz(), it = pzItem(P, pzSel);
+  if(c !== it.c){ pzMsg = {tip: "err", t: `Ora luată e a clasei <b>${esc(it.c)}</b>; o poți pune doar în coloana ${esc(it.c)}.`}; render(); return; }
+  const r = pzHarta?.map[z + "|" + h] || pzVerifica(P, pzSel, z, h, pzMod);
+  if(r.err.length && !forta){
+    pzMsg = {tip: "err", t: `✖ <b>Nu se poate</b> pune ${pzNume(it.cel, it.len)} la ${esc(it.c)}, ${z}, ora ${h}:`, L: r.err.map(x => x.text), forta: {c, z, h}};
+    render(); return;
+  }
+  pzSnap();
+  P.orar = r.S.orar;
+  if(pzSel.src === "park") P.parcare.splice(pzSel.i, 1);
+  r.S.parcareNoua.forEach(x => P.parcare.push({...x, id: ++P.nr}));
+  pzMarc = new Set(); for(let k = h; k < h + it.len; k++) pzMarc.add(it.c + "|" + z + "|" + k);
+  let t = `✔ Am pus ${pzNume(it.cel, it.len)} la <b>${esc(it.c)}, ${z}, ora ${h}</b>${forta && r.err.length ? " <b class='rau'>(forțat, deși încalcă regulile)</b>" : ""}.`;
+  if(r.S.schimb) t += ` S-a schimbat cu ${pzNume(r.S.dep[0].cel, r.S.len)}, care a trecut în locul ei.`;
+  else if(r.S.dep.length) t += ` ${r.S.dep.map(d => pzNume(d.cel, d.b - d.a + 1)).join("; ")} – ${r.S.dep.length > 1 ? "au mers" : "a mers"} în PARCARE.`;
+  pzMsg = {tip: "ok", t, L: (r.toate || r.warn).map(x => "⚠ " + x.text)};
+  pzSel = null; pzHarta = null; saveState(); render();
+}
+function pzParcheaza(){
+  if(!pzSel || pzSel.src !== "grid"){ toast(pzSel ? "Ora e deja în parcare." : "Ia întâi o oră din planșă."); return; }
+  pzSnap();
+  const P = pz(), s = pzSel, cel = P.orar[s.c][s.z][s.a];
+  P.orar = {...P.orar}; P.orar[s.c] = clone(P.orar[s.c]);
+  for(let k = s.a; k <= s.b; k++) delete P.orar[s.c][s.z][k];
+  P.parcare.push({id: ++P.nr, c: s.c, z0: s.z, h0: s.a, len: s.b - s.a + 1, cel: clone(cel)});
+  pzMsg = {tip: "ok", t: `🅿 ${esc(s.c)} · ${pzNume(cel, s.b - s.a + 1)} a mers în PARCARE (era ${s.z}, ora ${s.a}).`};
+  pzReset(); saveState(); render();
+}
+function pzClickPark(i){
+  const P = pz(), e = P.parcare[i]; if(!e) return;
+  if(pzSel && pzSel.src === "park" && pzSel.i === i){ pzReset(); pzMsg = null; render(); return; }
+  if(!pzVizibila(e.c)) pzLoc = clasa(e.c)?.locatie || "Toate";
+  pzMarc = new Set(); pzAlege({src: "park", i}); render();
+}
+/* drag & drop (mouse) */
+function pzDS(e, c, z, h){
+  const P = pz(); if(!areContinut(P.orar[c][z][h])){ e.preventDefault(); return; }
+  pzMarc = new Set(); pzAlege(pzSelGrid(c, z, h)); pzDrag = true;
+  e.dataTransfer.effectAllowed = "move"; try{ e.dataTransfer.setData("text/plain", "ora"); }catch(_){}
+  setTimeout(pzDupaRender, 0);
+}
+function pzDSPark(e, i){
+  const P = pz(), x = P.parcare[i];
+  if(!x || !pzVizibila(x.c)){ e.preventDefault(); pzClickPark(i); return; }
+  pzMarc = new Set(); pzAlege({src: "park", i}); pzDrag = true;
+  e.dataTransfer.effectAllowed = "move"; try{ e.dataTransfer.setData("text/plain", "ora"); }catch(_){}
+  setTimeout(pzDupaRender, 0);
+}
+function pzDrop(c, z, h){
+  pzDrag = false; if(!pzSel) return;
+  if(pzSel.src === "grid" && pzSel.c === c && pzSel.z === z && h >= pzSel.a && h <= pzSel.b){ pzReset(); pzMsg = null; render(); return; }
+  pzTinta(c, z, h);
+}
+function pzDropPark(){ pzDrag = false; document.querySelector(".pz-park")?.classList.remove("peste"); if(pzSel?.src === "grid") pzParcheaza(); }
+function pzDE(){ if(pzDrag){ pzDrag = false; pzReset(); pzMsg = null; render(); } }
+function pzArata(c, z, h){
+  const box = document.getElementById("pzMsg"); if(!box || !pzSel || !pzHarta) return;
+  document.querySelectorAll("#pzTab td.c.hover").forEach(td => td.classList.remove("hover"));
+  const P = pz(), it = pzItem(P, pzSel);
+  if(c !== it.c){ box.className = "pz-msg info"; box.innerHTML = `Ora luată e a clasei <b>${esc(it.c)}</b> – merge doar în coloana ei.`; return; }
+  const td = [...document.querySelectorAll("#pzTab td.c")].find(t => t.dataset.k === c + "|" + z + "|" + h); td?.classList.add("hover");
+  const r = pzHarta.map[z + "|" + h];
+  if(!r){ box.className = "pz-msg info"; box.innerHTML = "Aici era ora. Las-o tot aici ca să renunți."; return; }
+  if(r.err.length){ box.className = "pz-msg err"; box.innerHTML = `✖ <b>Nu se poate</b> la ${z}, ora ${h}:<ul>${r.err.map(x => `<li>${esc(x.text)}</li>`).join("")}</ul>`; return; }
+  let t = `✔ <b>Se poate</b> la ${z}, ora ${h}.`;
+  if(r.S.schimb) t += ` Se schimbă cu ${pzNume(r.S.dep[0].cel, r.S.len)}.`;
+  else if(r.S.dep.length) t += ` ${r.S.dep.map(d => pzNume(d.cel, d.b - d.a + 1)).join("; ")} – merge în PARCARE.`;
+  box.className = "pz-msg " + (r.warn.length ? "warn" : "ok");
+  box.innerHTML = t + (r.warn.length ? `<ul>${r.warn.map(x => `<li>⚠ ${esc(x.text)}</li>`).join("")}</ul>` : "");
+}
+function pzPH(p){ pzProfHL = pzProfHL === p ? null : p; render(); }
+
+/* „Aranjează parcarea”: pentru fiecare oră din parcare caută cel mai bun loc liber care respectă regulile;
+   dacă nu găsește, încearcă să mute o oră simplă din clasă într-un alt loc liber. */
+const PZ_GREUTATE = {R7: 6, R2: 5, R13: 3, R17: 2};
+function pzScor(r){ return r.warn.reduce((s, x) => s + (PZ_GREUTATE[x.regula] || 1), 0); }
+function pzLocuriLibere(B, sel){
+  const it = pzItem(B, sel), L = [];
+  for(const z of ZILE) for(let h = 1; h + it.len - 1 <= pzMax(it.c, z); h++){
+    let liber = true; for(let k = h; k < h + it.len; k++) if(areContinut(B.orar[it.c][z][k])) liber = false;
+    if(liber) L.push([z, h]);
+  }
+  return L;
+}
+function pzCelMaiBun(B, sel, motive){
+  let best = null;
+  for(const [z, h] of pzLocuriLibere(B, sel)){
+    const r = pzVerifica(B, sel, z, h, "parcare");
+    if(r.err.length){ if(motive) r.err.forEach(x => motive[x.regula] = (motive[x.regula] || 0) + 1); continue; }
+    const s = pzScor(r) + h * 0.01 + 0.2 * Object.keys(B.orar[sel.src === "park" ? B.parcare[sel.i].c : sel.c][z]).length;
+    if(!best || s < best.s) best = {s, r, z, h};
+  }
+  return best;
+}
+function pzAranjeaza(){
+  const P = pz();
+  if(!P.parcare.length) return toast("Parcarea e goală.");
+  pzSnap(); pzReset();
+  const pus = [], ramase = [];
+  let B = {orar: P.orar, parcare: [...P.parcare]};
+  const ordine = [...B.parcare].sort((a, b) => b.len - a.len);
+  for(const e of ordine){
+    const i = B.parcare.indexOf(e), sel = {src: "park", i}, motive = {};
+    let best = pzCelMaiBun(B, sel, motive);
+    if(best){
+      B = {orar: best.r.S.orar, parcare: B.parcare.filter(x => x !== e)};
+      pus.push({e, z: best.z, h: best.h}); continue;
+    }
+    // a doua încercare: o oră simplă (nu pachet) din clasă face loc și se mută ea în altă parte
+    let gasit = null;
+    if(e.len === 1) for(const z of ZILE){ for(let h = 1; h <= pzMax(e.c, z) && !gasit; h++){
+      const x = B.orar[e.c][z][h]; if(!areContinut(x)) continue;
+      const [a, b] = pzBloc(B.orar, e.c, z, h); if(a !== b) continue;
+      const r = pzVerifica(B, sel, z, h, "parcare"); if(r.err.length) continue;
+      const B2 = {orar: r.S.orar, parcare: [...B.parcare.filter(y => y !== e), {...r.S.parcareNoua[0]}]};
+      const b2 = pzCelMaiBun(B2, {src: "park", i: B2.parcare.length - 1});
+      if(b2) gasit = {B3: {orar: b2.r.S.orar, parcare: B.parcare.filter(y => y !== e)}, z, h, z2: b2.z, h2: b2.h, x};
+    } if(gasit) break; }
+    if(gasit){ B = gasit.B3; pus.push({e, z: gasit.z, h: gasit.h, mutat: {x: gasit.x, z: gasit.z2, h: gasit.h2}}); continue; }
+    const libere = pzLocuriLibere(B, sel).length;
+    e.motiv = !libere ? `${e.c} nu mai are nicio căsuță liberă${e.len > 1 ? ` de ${e.len} ore la rând` : ""} în zilele ei.`
+      : "Toate cele " + libere + " locuri libere încalcă reguli: " + Object.entries(motive).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${PZ_MOTIV[k] || k} (${n})`).join("; ") + ".";
+    ramase.push(e);
+  }
+  P.orar = B.orar; P.parcare = B.parcare;
+  pzMarc = new Set();
+  pus.forEach(p => { for(let k = p.h; k < p.h + p.e.len; k++) pzMarc.add(p.e.c + "|" + p.z + "|" + k); if(p.mutat) pzMarc.add(p.e.c + "|" + p.mutat.z + "|" + p.mutat.h); });
+  const L = pus.map(p => `${esc(p.e.c)} · ${pzNume(p.e.cel, p.e.len)} → <b>${p.z}, ora ${p.h}</b>${p.mutat ? ` (am mutat ${pzNume(p.mutat.x, 1)} la ${p.mutat.z}, ora ${p.mutat.h})` : ""}`)
+    .concat(ramase.map(e => `<span class="rau">Rămâne în parcare: ${esc(e.c)} · ${pzNume(e.cel, e.len)} – ${esc(e.motiv)}</span>`));
+  pzMsg = {tip: ramase.length ? "warn" : "ok", t: `✨ Am aranjat ${pus.length} din ${pus.length + ramase.length}. Locurile puse de mine sunt cu chenar mov. Dacă nu-ți plac, apasă „↶ Anulează”.`, L, html: true};
+  saveState(); render();
+}
+function pzAplica(){
+  const P = pz();
+  const nou = {}; state.clase.forEach(c => nou[c.id] = clone(P.orar[c.id]));
+  const n = oreMutate(state.orar, nou), e = pzVer().filter(x => x.nivel === "eroare").length;
+  if(!n) return toast("Ciorna e la fel ca orarul adevărat.");
+  if(!confirm(`Pui ciorna în orarul adevărat? Se schimbă ${n} ore.` + (P.parcare.length ? `\n\nAtenție: ${P.parcare.length} ${P.parcare.length === 1 ? "oră e" : "ore sunt"} încă în PARCARE și nu vor apărea în orar.` : "") + (e ? `\n\nCiorna are ${e} erori (vezi „Verificarea ciornei”).` : "") + `\n\nPoți reveni cu „Anulează ultima modificare” din „Orar pe clase”.`)) return;
+  pushUndo(); state.orar = nou; P.baza = pzHash(JSON.stringify(state.orar));
+  pzMsg = {tip: "ok", t: `✔ Am pus ciorna în orarul adevărat (${n} ore schimbate).`}; saveState(); render();
+}
+function pzDeLaCapat(){
+  if(!confirm("Arunci ciorna și pornești din nou de la orarul adevărat? Mutările din ciornă și orele din parcare se pierd.")) return;
+  state.meta.puzzle = null; pzUndo = []; pzRedo = []; pzReset(); pzMsg = {tip: "info", t: "Ciorna pornește acum de la orarul adevărat."}; pz(); saveState(); render();
+}
+function pzVer(){
+  const v = state.orar, cv = cacheVer; state.orar = pz().orar; cacheVer = null;
+  try{ return verifica().filter(x => !PZ_FARA.has(x.regula)); } finally{ state.orar = v; cacheVer = cv; }
+}
+
+/* ---------- afișare ---------- */
+function pzRanduri(clase){
+  return ZILE.map(z => ({z, n: Math.max(1, ...clase.map(c => pzMax(c.id, z)))}));
+}
+function vPuzzle(){
+  if(!state.clase.length) return `<h2>🧩 Puzzle</h2><div class="card">Nu ai încă nicio clasă în ${esc(state.an)}.</div>`;
+  const P = pz(), occ = pzIndex(P.orar);
+  const clase = state.clase.filter(c => pzVizibila(c.id));
+  const ids = new Set(clase.map(c => c.id));
+  const randuri = pzRanduri(clase);
+  const itSel = pzSel ? pzItem(P, pzSel) : null;
+  const profi = state.profesori.filter(p => ZILE.some(z => Object.values(occ[p]?.[z] || {}).some(L => L.some(x => ids.has(x.c)))) || (itSel && itSel.cel.prof?.some(q => q.p === p)));
+  const ver = pzVer(), verCel = {};
+  ver.forEach(x => { if(x.clasa && x.zi && x.ora){ const k = x.clasa + "|" + x.zi + "|" + x.ora; verCel[k] = verCel[k] === "err" || x.nivel === "eroare" ? "err" : "warn"; } });
+  const schimbat = oreMutate(state.orar, P.orar);
+  const alterat = P.baza !== pzHash(JSON.stringify(state.orar));
+  const loc1 = pzLoc === "Toate" ? null : pzLoc;
+  // tabelul claselor
+  let tc = `<table class="pz"><thead><tr><th class="zi s1">ZIUA</th><th class="nr s2"></th><th class="tm s3">${loc1 ? "ORELE" : ""}</th>${clase.map(c => `<th class="cl"><div>${esc(c.id)}</div><small>${esc(eticheta(c))}</small>${pzLoc === "Toate" ? `<small class="tag ${c.locatie}">${c.locatie}</small>` : ""}</th>`).join("")}</tr></thead><tbody>`;
+  let tp = `<table class="pz"><thead><tr><th class="nr s1"></th>${profi.map(p => `<th class="pn ${pzProfHL === p ? "ph" : ""}" data-p="${esc(p)}" onclick="pzPH(this.dataset.p)" title="${esc(p)} – atinge ca să-i vezi orele în planșa claselor">${esc(scurt(p))}</th>`).join("")}</tr></thead><tbody>`;
+  for(const {z, n} of randuri){
+    for(let h = 1; h <= n; h++){
+      const inc = h === 1 ? "inc" : "";
+      tc += `<tr class="${inc}">${h === 1 ? `<th class="zi s1" rowspan="${n}">${z.toUpperCase()}</th>` : ""}<td class="nr s2">${h}</td><td class="tm s3">${loc1 ? esc((state.clopot[loc1]?.[z]?.[h] || "").replace(/:/g, ".")) : ""}</td>`;
+      for(const c of clase){
+        const x = P.orar[c.id][z][h], k = c.id + "|" + z + "|" + h, are = areContinut(x);
+        const cls = ["c"]; if(!are) cls.push("gol"); if(h > pzMax(c.id, z)) cls.push("nuex");
+        if(pzK(x) !== pzK(state.orar[c.id]?.[z]?.[h])) cls.push("mutat");
+        if(verCel[k]) cls.push(verCel[k]); if(pzMarc.has(k)) cls.push("marc");
+        if(pzProfHL && x?.prof?.some(q => q.p === pzProfHL)) cls.push("ph");
+        const ev = `data-k="${esc(k)}" onclick="pzClick('${c.id}','${z}',${h})" ondragover="event.preventDefault()" ondragenter="pzArata('${c.id}','${z}',${h})" ondrop="event.preventDefault();pzDrop('${c.id}','${z}',${h})" onmouseenter="pzArata('${c.id}','${z}',${h})"`;
+        tc += `<td class="${cls.join(" ")}" ${ev} ${are ? `draggable="true" ondragstart="pzDS(event,'${c.id}','${z}',${h})" ondragend="pzDE()" ondblclick="pzSel=pzSelGrid('${c.id}','${z}',${h});pzParcheaza()" title="${esc((x.disc || "") + " — " + (x.prof || []).map(q => q.p + (q.per !== "T" ? " (" + PERIOADE[q.per] + ")" : "")).join(", "))}"` : ""}><div class="in">${are ? `<span class="d">${esc(x.disc || "?")}</span><span class="p">${htmlProfi(x)}</span>` : ""}</div></td>`;
+      }
+      tc += "</tr>";
+      tp += `<tr class="${inc}"><td class="nr s1">${h}</td>`;
+      for(const p of profi){
+        const L = occ[p]?.[z]?.[h] || [];
+        let conf = false; for(let i = 0; i < L.length; i++) for(let j = i + 1; j < L.length; j++) if(L[i].c !== L[j].c && !compatibile(L[i], L[j])) conf = true;
+        const locuri = new Set(L.map(x => x.loc));
+        const cls = !L.length ? "" : conf ? "conf" : locuri.has("Dorohoi") && !locuri.has("Șendriceni") ? "locD" : "locS";
+        tp += `<td class="t ${cls} ${pzProfHL === p ? "ph" : ""}" data-p="${esc(p)}" title="${esc(p + ", " + z + ", ora " + h + (L.length ? ": " + L.map(x => x.c + " – " + x.disc + " (" + x.loc + ")").join("; ") : " – liber"))}${conf ? " · SUPRAPUNERE" : ""}">${L.map(codProf).join(" ")}</td>`;
+      }
+      tp += "</tr>";
+    }
+  }
+  tc += "</tbody></table>"; tp += "</tbody></table>";
+  // parcarea
+  const chips = P.parcare.map((e, i) => {
+    const viz = pzVizibila(e.c), s = pzSel?.src === "park" && pzSel.i === i;
+    return `<div class="pz-chip ${clasa(e.c)?.locatie === "Dorohoi" ? "D" : "S"} ${s ? "sel" : ""} ${viz ? "" : "alt"}" draggable="true" ondragstart="pzDSPark(event,${i})" ondragend="pzDE()" onclick="pzClickPark(${i})" title="${esc(e.motiv || "Trage-o în planșă sau atinge-o, apoi atinge locul.")}">
+      <b>${esc(e.c)}${e.len > 1 ? ` · pachet ${e.len} ore` : ""}${e.motiv ? ` <span class="m">⚠</span>` : ""}</b>${esc(e.cel.disc || "?")}<br><span class="muted">${(e.cel.prof || []).map(q => esc(scurt(q.p))).join(", ")} · era ${e.z0}, ora ${e.h0}${viz ? "" : " · la " + esc(clasa(e.c)?.locatie || "")}</span></div>`;
+  }).join("");
+  const msg = pzMsg ? `<div id="pzMsg" class="pz-msg ${pzMsg.tip}">${pzMsg.t}${pzMsg.L?.length ? `<ul>${pzMsg.L.map(l => `<li>${pzMsg.html ? l : esc(l)}</li>`).join("")}</ul>` : ""}${pzMsg.forta && pzSel ? `<div class="row" style="margin-top:6px"><button class="btn rosu mic" onclick="pzTinta('${pzMsg.forta.c}','${pzMsg.forta.z}',${pzMsg.forta.h},true)">Mută oricum (știu ce fac)</button><button class="btn sec mic" onclick="pzReset();pzMsg=null;render()">Renunț</button></div>` : ""}</div>`
+    : `<div id="pzMsg" class="pz-msg info">Ia o oră din planșă (trage-o cu mouse-ul sau atinge-o) și pune-o în alt loc al clasei ei. Ora peste care dai merge în PARCARE. Dublu clic pe o oră = o trimiți direct în parcare.</div>`;
+  const ne = ver.filter(x => x.nivel === "eroare").length, na = ver.length - ne;
+  return `<h2>🧩 Puzzle – mută orele</h2>
+  ${alterat ? `<div class="banner">⚠ <span class="grow">Orarul adevărat s-a schimbat în alt tab după ce ai început ciorna. Ciorna nu are acele schimbări.</span><button class="btn mic" onclick="pzDeLaCapat()">Pornește din nou de la orarul adevărat</button></div>` : ""}
+  <div class="pz-bara">
+    ${["Șendriceni","Dorohoi","Toate"].map(l => `<button class="btn ${l === pzLoc ? "" : "sec"} mic" onclick="pzLoc='${l}';render()">${l === "Toate" ? "Toate clasele" : l}</button>`).join("")}
+    <span class="sep"></span>
+    <span class="muted" style="font-size:13px">Peste o oră ocupată:</span>
+    <button class="btn ${pzMod === "parcare" ? "acc" : "sec"} mic" onclick="pzMod='parcare';if(pzSel)pzAlege(pzSel);render()">o trimit în parcare</button>
+    <button class="btn ${pzMod === "schimb" ? "acc" : "sec"} mic" onclick="pzMod='schimb';if(pzSel)pzAlege(pzSel);render()">le schimb între ele</button>
+    <label style="display:flex;gap:5px;align-items:center;margin:0;font-size:13px" title="Pachet = cel puțin 3 ore la rând cu aceeași disciplină și aceiași profesori (ziua de Aplicații)"><input type="checkbox" ${pzPachete ? "checked" : ""} onchange="pzPachete=this.checked;pzReset();render()"> pachetele întregi</label>
+    <span class="sep"></span>
+    <button class="btn sec mic" onclick="pzAnuleaza()" ${pzUndo.length ? "" : "disabled"} title="Ctrl+Z">↶ Anulează</button>
+    <button class="btn sec mic" onclick="pzReface()" ${pzRedo.length ? "" : "disabled"} title="Ctrl+Y">↷ Refă</button>
+    <button class="btn sec mic" onclick="pzLat=!pzLat;render()">${pzLat ? "⇤ Meniul" : "⛶ Ecran lat"}</button>
+    ${[[50,"½ ½"],[60,"60/40"],[75,"¾ ¼"]].map(([v, t]) => `<button class="btn ${pzRaport === v ? "acc" : "sec"} mic" title="Lățimea claselor față de profesori" onclick="pzRaport=${v};render()">${t}</button>`).join("")}
+  </div>
+  <div class="pz-bara">
+    <span style="font-size:13px">Ciornă: <b>${schimbat}</b> ore mutate · <b>${P.parcare.length}</b> în parcare · <span class="${ne ? "rau" : "ok"}"><b>${ne}</b> erori</span> · <b>${na}</b> atenționări</span>
+    <span class="muted" style="font-size:12px">· profesori: <span style="background:#A9D08E;padding:0 4px">Șendriceni</span> <span style="background:#9BC2E6;padding:0 4px">Dorohoi</span> <span style="background:#E74C3C;color:#fff;padding:0 4px">suprapunere</span></span>
+    <span class="grow"></span>
+    <button class="btn sec mic" onclick="pzDeLaCapat()">⟲ De la capăt</button>
+    <button class="btn acc mic" onclick="pzAplica()" ${schimbat ? "" : "disabled"}>✔ Aplică în orar</button>
+  </div>
+  <div id="pzTab" class="pz-wrap">
+    <div class="pz-st" style="flex:${pzRaport}" onscroll="pzScroll(this)">${tc}</div>
+    <div class="pz-dr" style="flex:${100 - pzRaport}" onscroll="pzScroll(this)">${tp}</div>
+  </div>
+  <div class="pz-park" ondragover="event.preventDefault();this.classList.add('peste')" ondragleave="if(!this.contains(event.relatedTarget))this.classList.remove('peste')" ondrop="event.preventDefault();pzDropPark()">
+    ${msg}
+    <div class="row" style="gap:8px;margin-bottom:6px">
+      <b class="osw" style="font-size:15px">🅿 Parcare</b><span class="muted" style="font-size:13px">${P.parcare.length ? P.parcare.length + (P.parcare.length === 1 ? " oră" : " ore") : "goală – trage aici orele pe care vrei să le scoți"}</span>
+      ${pzSel?.src === "grid" ? `<button class="btn sec mic" onclick="pzParcheaza()">⬇ Trimite aici ora luată</button>` : ""}
+      <span class="grow"></span>
+      <button class="btn acc mic" onclick="pzAranjeaza()" ${P.parcare.length ? "" : "disabled"}>✨ Aranjează parcarea</button>
+    </div>
+    <div class="pz-chips">${chips}</div>
+  </div>
+  <p class="muted" style="font-size:12px;margin:6px 2px">Fond galben deschis = oră mutată față de orarul adevărat · chenar mov = pusă de „Aranjează” sau ultima mutare · fond roșu deschis / galben = eroare / atenționare în ciornă · „IX F/” prima perioadă, „/IX F” a doua, „IX F*” alternanță. Ctrl+Z anulează, Esc lasă ora jos.</p>
+  <details class="card"><summary><b>Verificarea ciornei</b> – ${ne} erori, ${na} atenționări (fără cele despre orele din parcare)</summary>${ver.length ? ver.slice(0, 300).map(itemVer).join("") : `<p class="ok">✓ Nicio problemă.</p>`}</details>
+`;
+}
+/* Cele două panouri se derulează împreună pe verticală; poziția se păstrează după fiecare mutare. */
+let pzPoz = {st: [0, 0], dr: [0, 0]}, pzSync = false;
+function pzScroll(el){
+  const k = el.classList.contains("pz-st") ? "st" : "dr";
+  pzPoz[k] = [el.scrollLeft, el.scrollTop];
+  if(pzSync) return;
+  const alt = el.parentNode.querySelector(k === "st" ? ".pz-dr" : ".pz-st");
+  if(alt && alt.scrollTop !== el.scrollTop){ pzSync = true; alt.scrollTop = el.scrollTop; requestAnimationFrame(() => pzSync = false); }
+}
+function pzInaltime(){
+  const w = document.getElementById("pzTab"), park = document.querySelector(".pz-park"), hd = document.querySelector("header");
+  if(!w || !park) return;
+  w.style.height = Math.max(300, window.innerHeight - park.offsetHeight - (hd?.offsetHeight || 60) - 28) + "px";
+}
+window.addEventListener("resize", () => { if(tab === "puzzle") pzInaltime(); });
+/* Colorează locurile posibile (verde / galben / roșu) fără să refacă pagina – merge și în timpul tragerii. */
+function pzDupaRender(){
+  document.body.classList.toggle("lat", tab === "puzzle" && pzLat);
+  const tab0 = document.getElementById("pzTab"); if(!tab0) return;
+  pzInaltime();
+  const st = tab0.querySelector(".pz-st"), dr = tab0.querySelector(".pz-dr");
+  pzSync = true; st.scrollLeft = pzPoz.st[0]; st.scrollTop = pzPoz.st[1]; dr.scrollLeft = pzPoz.dr[0]; dr.scrollTop = pzPoz.st[1]; requestAnimationFrame(() => pzSync = false);
+  tab0.querySelectorAll("td.c").forEach(td => td.classList.remove("pz-ok", "pz-mai", "pz-nu", "sel", "hover"));
+  tab0.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
+  if(!pzSel || !pzHarta) return;
+  const P = pz(), it = pzItem(P, pzSel);
+  for(const td of tab0.querySelectorAll("td.c")){
+    const [c, z, h] = td.dataset.k.split("|");
+    if(c !== it.c) continue;
+    if(pzSel.src === "grid" && z === pzSel.z && +h >= pzSel.a && +h <= pzSel.b){ td.classList.add("sel"); continue; }
+    const r = pzHarta.map[z + "|" + h]; if(!r) continue;
+    td.classList.add(r.err.length ? "pz-nu" : r.warn.length ? "pz-mai" : "pz-ok");
+  }
+  const pr = new Set((it.cel.prof || []).map(q => q.p));
+  tab0.querySelectorAll("[data-p]").forEach(e => { if(pr.has(e.dataset.p)) e.classList.add("hl"); });
+  const th = tab0.querySelector("th.pn.hl");
+  if(th && (th.offsetLeft < dr.scrollLeft + 20 || th.offsetLeft > dr.scrollLeft + dr.clientWidth - 40)) dr.scrollLeft = Math.max(0, th.offsetLeft - 40);
+}
+document.addEventListener("keydown", e => {
+  if(tab !== "puzzle" || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) return;
+  if(e.key === "Escape" && pzSel){ pzReset(); pzMsg = null; render(); }
+  else if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){ e.preventDefault(); e.shiftKey ? pzReface() : pzAnuleaza(); }
+  else if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y"){ e.preventDefault(); pzReface(); }
+});
 
 /* ---------- pornire ---------- */
 load();
