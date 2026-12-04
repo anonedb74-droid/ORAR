@@ -342,6 +342,9 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => (Math.round(n*100)/100).toLocaleString("ro-RO", {maximumFractionDigits:2});
 const ro = (a,b) => a.localeCompare(b, "ro");
+// Ordinea profesorilor ca în Excelul orarului (pe arii curriculare); cei care nu sunt în listă merg la sfârșit, alfabetic.
+const ORDINE_PROF_EXCEL = ["Dohotariu Dumitru Viorel", "Gheorghiescu Dorin", "Salabina Magdalena", "Teoanu Anamaria", "Danila Adina Maria", "Dutcovschi Gabriela", "Fedor Alina Gina", "Morosanu Monica Lacramioara", "Oprita Elena", "Ciocan Ramona Mariana", "Lungu Luminita", "Musca Sanda Claudia", "Misca Mirela", "Puscasu Cristina Maria", "Lipsa Mihai Dorel", "Sachelaru Laurentiu", "Negru Corneliu", "Grigoras Daniela Geanina", "Bejinariu Mihai Romeo", "Botezatu Daniel", "Ștefan Nicolae", "Lavric Daniela", "Bunduc Tudor", "Ciobanu Iluca Adrian", "Asaftei Lidia", "Calancea Mihaela", "Pohoata Mihaela", "Plescan Laurentiu", "Costache Mihaela", "Gavriluta Cristian Gheorghe", "Tomniuc Oana Florina", "Matoschi Elena Roxana", "Anistoroaie Adelina", "Scripcaru Simona Marcela", "Zvonaru Andra Georgiana", "Prelipceanu Otilia Sanda", "Ivanescu Vlad Andrei"];
+function ordProf(a, b){ const O = state.ordineProf || [], ia = O.indexOf(a), ib = O.indexOf(b); if(ia < 0 && ib < 0) return ro(a, b); if(ia < 0) return 1; if(ib < 0) return -1; return ia - ib; }
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("vizibil"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("vizibil"), 2600); }
 function scurt(p){ const w=p.split(" "); return w.length>1 ? w[0]+" "+w[w.length-1][0]+"." : p; }
 function azi(){ return new Date().toLocaleDateString("ro-RO"); }
@@ -365,6 +368,7 @@ function migreazaDate(){
   state.locatiiMaxOre ??= clone(DATA_INITIAL.locatiiMaxOre);
   state.clopot ??= clone(DATA_INITIAL.clopot);
   state.profesori ??= [];
+  state.ordineProf ??= ORDINE_PROF_EXCEL.slice();
   for(const cl of state.clase){
     state.orar[cl.id] ??= {};
     for(const z of ZILE){
@@ -381,7 +385,7 @@ function migreazaDate(){
   aplicaCorecturi();
   const toti = new Set(state.profesori);
   state.incadrare.forEach(r => toti.add(r.p));
-  state.profesori = [...toti].sort(ro);
+  state.profesori = [...toti].sort(ordProf);
   state.versiune = 1;
   // v2.1: anul școlar, disciplinele fiecărei clase (planul), fișele profesorilor, modelele din anul trecut
   state.an ??= "2026-2027";
@@ -1435,7 +1439,7 @@ function profNou(){
   const p = (prompt("Numele profesorului (Nume Prenume):") || "").trim().replace(/\s+/g, " ");
   if(!p) return;
   if(state.profesori.includes(p)){ toast("Există deja " + p + "."); return; }
-  state.profesori.push(p); state.profesori.sort(ro);
+  state.profesori.push(p); state.profesori.sort(ordProf);
   state.fise[p] = {functia:"profesor", specialitati:[], obs:""};
   selPr = p; saveState(); render(); toast(`Am adăugat profesorul ${p}. Trece-i specialitățile, apoi asociază-i clasele.`);
 }
@@ -1443,7 +1447,8 @@ function redenumesteProf(v, nou){
   nou = nou.trim().replace(/\s+/g, " ");
   if(!nou || nou === v){ render(); return; }
   if(state.profesori.includes(nou)){ toast("Există deja " + nou + "."); render(); return; }
-  state.profesori = state.profesori.map(x => x === v ? nou : x).sort(ro);
+  state.ordineProf = (state.ordineProf || []).map(x => x === v ? nou : x);
+  state.profesori = state.profesori.map(x => x === v ? nou : x).sort(ordProf);
   state.fise[nou] = state.fise[v]; delete state.fise[v];
   state.incadrare.forEach(r => { if(r.p === v) r.p = nou; });
   state.clase.forEach(c => { if(c.diriginte === v) c.diriginte = nou; });
@@ -1623,7 +1628,7 @@ function salveazaAsoc(){
     state.incadrare.push({p, clasa:c, disciplina:x.it.d, tip:x.it.tip, post:"", oreAn, inOrar:x.it.inOrar, motiv:x.it.inOrar ? "" : (x.it.motiv || "stagiu / practică comasată"), cdl:"", comp: compDe(x.it, cl)});
     n++;
   }
-  if(!state.profesori.includes(p)){ state.profesori.push(p); state.profesori.sort(ro); }
+  if(!state.profesori.includes(p)){ state.profesori.push(p); state.profesori.sort(ordProf); }
   saveState(); inchideModal(); render(); toast(`${p} – ${c}: ${n} ${n === 1 ? "disciplină" : "discipline"} în încadrare.`);
 }
 
@@ -1749,7 +1754,7 @@ async function importProfesoriClase(f){
     if(x.functia) fi.functia = FUNCTII.find(t => normDisc(t) === normDisc(x.functia)) || x.functia;
     fi.specialitati = x.spec.sort(ro);
   }
-  state.profesori.sort(ro);
+  state.profesori.sort(ordProf);
   const locs = Object.keys(state.clopot);
   for(const x of C){
     let cl = clasa(x.id);
@@ -2140,7 +2145,7 @@ function salveazaInc(i){
   if(!r.p || !r.clasa){ toast("Completează profesorul și clasa."); return; }
   r.motiv = r.inOrar ? "" : (clasa(r.clasa) ? "stagiu / practică comasată" : "Ghilea / gimnaziu");
   if(i >= 0) state.incadrare[i] = {...state.incadrare[i], ...r}; else state.incadrare.push(r);
-  if(!state.profesori.includes(r.p)){ state.profesori.push(r.p); state.profesori.sort(ro); }
+  if(!state.profesori.includes(r.p)){ state.profesori.push(r.p); state.profesori.sort(ordProf); }
   saveState(); inchideModal(); render(); toast("Încadrarea a fost salvată.");
 }
 function stergeInc(i){
@@ -2217,7 +2222,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.5.2 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.6 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
