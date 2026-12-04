@@ -152,7 +152,7 @@ body.lat nav{display:none}
 .pz-wrap.tot table.pz td.t{white-space:nowrap;overflow:hidden;text-overflow:clip}
 .pz-wrap.tot .mic table.pz td.c .p{display:none}
 .pz-wrap.tot .mic table.pz td.c .d{font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pz-wrap.tot .mic table.pz td.t{font-size:8px}
+.pz-wrap.tot .mic table.pz td.t{font-size:9px;font-weight:700}
 .pz-wrap.tot .mic table.pz .tm{font-size:8px}
 .pz-wrap.tot .mic table.pz tbody .zi{font-size:8px}
 .pz-wrap.tot .mic table.pz .nr{font-size:9px}
@@ -196,7 +196,7 @@ table.pz td.c.sel{background:#FFF0B3!important;box-shadow:inset 0 0 0 3px var(--
 table.pz td.c.hover{outline:3px solid var(--infield);outline-offset:-3px}
 table.pz th.pn{writing-mode:vertical-rl;transform:rotate(180deg);width:30px;min-width:30px;font-size:10px;cursor:pointer;white-space:nowrap;font-weight:700}
 table.pz th.pn.hl{background:var(--track)} table.pz th.pn.ph{background:#C9D6E6}
-table.pz td.t{width:30px;min-width:30px;font-size:9px;line-height:1.05;overflow:hidden}
+table.pz td.t{width:30px;min-width:30px;font-size:11px;font-weight:700;line-height:1.05;overflow:hidden}
 table.pz td.t{cursor:pointer}
 table.pz td.t[draggable=true]{cursor:grab}
 table.pz td.t.pz-ok{background:#CDEBD6!important}
@@ -205,7 +205,7 @@ table.pz td.t.pz-nu{background:#F8D0CB!important;cursor:not-allowed}
 table.pz td.t.sel{background:#FFF0B3!important;box-shadow:inset 0 0 0 3px var(--track)}
 table.pz td.t.hover{outline:3px solid var(--infield);outline-offset:-3px}
 .pz-dr.solo table.pz th.pn,.pz-dr.solo table.pz td.t{width:48px;min-width:48px}
-.pz-dr.solo table.pz td.t{font-size:11px;font-weight:600}
+.pz-dr.solo table.pz td.t{font-size:15px;font-weight:700}
 .pz-dr.solo table.pz thead th{height:120px}
 table.pz td.t.locD{background:#9BC2E6} table.pz td.t.locS{background:#A9D08E}
 table.pz td.c.rem:not(.err):not(.pz-ok):not(.pz-nu){background:#D7F2EE} table.pz td.c.rem .d{color:#0B7A6E}
@@ -2233,7 +2233,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.9 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.9.1 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
