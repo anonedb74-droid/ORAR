@@ -2229,7 +2229,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.7 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.8 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -2430,7 +2430,7 @@ async function exportExcel(){
    Ora peste care dai merge în PARCARE (jos); „Aranjează parcarea”
    caută singur locuri care respectă regulile.
    ============================================================ */
-let pzTot = false, pzDinProf = false, pzVed = "ambele", pzLoc = "Șendriceni", pzSel = null, pzHarta = null, pzMsg = null, pzProfHL = null, pzClsHL = null, pzMarc = new Set();
+let pzTot = false, pzDinProf = false, pzVed = "ambele", pzLoc = "Șendriceni", pzSel = null, pzHarta = null, pzMsg = null, pzProfHL = null, pzClsHL = null, pzMarc = new Set(), pzCerOn = false, pzCer = {c: "", d: "", p: "", z: "Luni", ore: []};
 let pzUndo = [], pzRedo = [], pzMod = "parcare", pzPachete = true, pzDrag = false, pzLat = false, pzRaport = 60;
 const pzHash = s => { let h = 0; for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
 const PZ_FARA = new Set(["R8","Încadrare","Plan"]); // în ciornă lipsesc ore (sunt în parcare) – nu le arătăm ca erori
@@ -2766,6 +2766,64 @@ function pzTransfer(pN, z, h, forta){
   pzMsg = {tip: r.err.length ? "warn" : "ok", t, L: [...r.err.map(x => "✖ " + x.text + " (forțat)"), ...r.warn.map(x => "⚠ " + x.text)]};
   pzSel = null; pzHarta = null; saveState(); render();
 }
+/* ---------- „Cerere”: clasa + disciplina (+ profesor) → ziua și orele dorite ---------- */
+function pzCerDisc(c){
+  const P = pz(), m = new Map(), add = (cel, unde) => { if(!cel?.disc) return; const k = normDisc(cel.disc); const e = m.get(k) || {k, d: cel.disc, n: 0, prof: new Set(), unde: []}; e.n++; (cel.prof || []).forEach(q => e.prof.add(q.p)); e.unde.push(unde); m.set(k, e); };
+  for(const z of ZILE) for(const [h, x] of Object.entries(P.orar[c]?.[z] || {})) if(areContinut(x)) add(x, z.slice(0, 2) + " " + h);
+  P.parcare.forEach(e => { if(e.c === c) for(let j = 0; j < e.len; j++) add(e.cel, "parcare"); });
+  return [...m.values()].sort((a, b) => ro(a.d, b.d));
+}
+function pzCerPanel(){
+  const C = pzCer, cls = state.clase.map(c => c.id);
+  if(!cls.includes(C.c)) C.c = cls[0] || "";
+  const D = C.c ? pzCerDisc(C.c) : [];
+  if(!D.some(x => x.k === C.d)) C.d = "";
+  const dSel = D.find(x => x.k === C.d), profi = dSel ? [...dSel.prof] : [];
+  if(C.p && !profi.includes(C.p)) C.p = "";
+  const max = C.c ? pzMax(C.c, C.z) : 7;
+  return `<div class="card" style="margin:6px 0;padding:10px;border:2px solid var(--track)">
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <b class="osw">✍ Cerere</b>
+      <label>Clasa<br><select onchange="pzCer.c=this.value;pzCer.d='';pzCer.p='';render()">${cls.map(c => `<option ${c === C.c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label>Disciplina<br><select onchange="pzCer.d=this.value;pzCer.p='';render()"><option value="">– alege –</option>${D.map(x => `<option value="${esc(x.k)}" ${x.k === C.d ? "selected" : ""}>${esc(x.d)} (${x.n} ${x.n === 1 ? "oră" : "ore"}/săpt.)</option>`).join("")}</select></label>
+      <label>Profesorul<br><select onchange="pzCer.p=this.value;render()" ${profi.length > 1 ? "" : "disabled"}><option value="">${profi.length === 1 ? esc(profi[0]) : profi.length ? "oricare" : "–"}</option>${profi.length > 1 ? profi.map(p => `<option ${p === C.p ? "selected" : ""}>${esc(p)}</option>`).join("") : ""}</select></label>
+      <label>Ziua<br><select onchange="pzCer.z=this.value;pzCer.ore=[];render()">${ZILE.map(z => `<option ${z === C.z ? "selected" : ""}>${z}</option>`).join("")}</select></label>
+      <span>Orele<br>${Array.from({length: max}, (_, i) => i + 1).map(h => `<label style="margin-right:6px"><input type="checkbox" ${C.ore.includes(h) ? "checked" : ""} onchange="pzCer.ore=this.checked?[...pzCer.ore,${h}]:pzCer.ore.filter(x=>x!==${h});render()"> ${h}</label>`).join("")}</span>
+      <button class="btn acc" onclick="pzCerere()" ${C.c && C.d && C.ore.length ? "" : "disabled"}>▶ Pune orele</button>
+    </div>
+    ${dSel ? `<div class="muted" style="font-size:12px;margin-top:6px">${esc(dSel.d)} la ${esc(C.c)} acum: ${dSel.unde.join(", ")}. Ce era la ora aleasă își schimbă locul cu ora mutată (sau merge în PARCARE dacă nu se poate).</div>` : ""}
+  </div>`;
+}
+function pzCerere(forta){
+  const P = pz(), C = pzCer, c = C.c, ore = [...C.ore].sort((a, b) => a - b), z = C.z;
+  const potr = cel => cel && normDisc(cel.disc) === C.d && (!C.p || (cel.prof || []).some(q => q.p === C.p));
+  const tinta = new Set(ore.map(h => z + "|" + h));
+  const L = [], gresit = [];
+  let snap = false; pzMarc = new Set();
+  for(const h of ore){
+    if(potr(P.orar[c][z][h])){ L.push(`Ora ${h}: era deja acolo.`); continue; }
+    const cand = [];
+    P.parcare.forEach((e, i) => { if(e.c === c && e.len === 1 && potr(e.cel)) cand.push({src: "park", i}); });
+    for(const zz of ZILE) for(const [hh, x] of Object.entries(P.orar[c][zz] || {})){
+      if(!areContinut(x) || !potr(x) || tinta.has(zz + "|" + hh)) continue;
+      cand.push({src: "grid", c, z: zz, a: +hh, b: +hh});
+    }
+    if(!cand.length){ gresit.push(`Ora ${h}: nu mai am altă oră de ${pzCer.d ? (pzCerDisc(c).find(x => x.k === C.d)?.d || "") : ""} la ${c} de mutat.`); continue; }
+    const ev = cand.map(sel => ({sel, r: pzVerifica(P, sel, z, h, "schimb")})).sort((a, b) => (a.r.err.length - b.r.err.length) || (a.r.warn.length - b.r.warn.length) || (a.sel.src === "park" ? -1 : 0));
+    const best = ev[0];
+    if(best.r.err.length && !forta){ gresit.push(`Ora ${h}: ${best.r.err.map(x => x.text).join(" ")}`); continue; }
+    if(!snap){ pzSnap(); snap = true; }
+    const sel = best.sel, r = best.r;
+    P.orar = r.S.orar;
+    if(sel.src === "park") P.parcare.splice(sel.i, 1);
+    r.S.parcareNoua.forEach(x => P.parcare.push({...x, id: ++P.nr}));
+    pzMarc.add(c + "|" + z + "|" + h); if(sel.src === "grid") pzMarc.add(c + "|" + sel.z + "|" + sel.a);
+    L.push(`Ora ${h}: adusă de la ${sel.src === "park" ? "parcare" : sel.z + ", ora " + sel.a}${r.S.schimb ? " (" + (r.S.dep[0].cel.disc || "") + " a trecut în locul ei)" : r.S.dep.length ? " (" + r.S.dep.map(d => d.cel.disc).join(", ") + " – în PARCARE)" : ""}${r.err.length ? " – FORȚAT: " + r.err.map(x => x.text).join(" ") : ""}${r.warn.length ? " ⚠ " + r.warn.map(x => x.text).join(" ") : ""}.`);
+  }
+  const nume = pzCerDisc(c).find(x => x.k === C.d)?.d || "disciplina";
+  pzMsg = {tip: gresit.length ? (L.length ? "warn" : "err") : "ok", t: `${gresit.length ? "✖" : "✔"} Cererea: <b>${esc(nume)}</b> la <b>${esc(c)}</b>, ${z}, ${ore.length > 1 ? "orele" : "ora"} ${ore.join(", ")}.`, L: [...L, ...gresit.map(x => "✖ " + x)], fortaC: gresit.length > 0 && !forta};
+  pzSel = null; pzHarta = null; saveState(); render();
+}
 function pzCH(c){ pzClsHL = pzClsHL === c ? null : c; render(); }
 function pzPH(p){ pzProfHL = pzProfHL === p ? null : p; render(); }
 
@@ -2905,7 +2963,7 @@ function vPuzzle(){
     return `<div class="pz-chip ${clasa(e.c)?.locatie === "Dorohoi" ? "D" : "S"} ${s ? "sel" : ""} ${viz ? "" : "alt"}" draggable="true" ondragstart="pzDSPark(event,${i})" ondragend="pzDE()" onclick="pzClickPark(${i})" title="${esc(e.motiv || "Trage-o în planșă sau atinge-o, apoi atinge locul.")}">
       <b>${esc(e.c)}${e.len > 1 ? ` · pachet ${e.len} ore` : ""}${e.motiv ? ` <span class="m">⚠</span>` : ""}</b>${esc(e.cel.disc || "?")}<br><span class="muted">${(e.cel.prof || []).map(q => esc(scurt(q.p))).join(", ")} · era ${e.z0}, ora ${e.h0}${viz ? "" : " · la " + esc(clasa(e.c)?.locatie || "")}</span></div>`;
   }).join("");
-  const msg = pzMsg ? `<div id="pzMsg" class="pz-msg ${pzMsg.tip}">${pzMsg.t}${pzMsg.L?.length ? `<ul>${pzMsg.L.map(l => `<li>${pzMsg.html ? l : esc(l)}</li>`).join("")}</ul>` : ""}${pzMsg.fortaP && pzSel ? `<div class="row" style="margin-top:6px"><button class="btn rosu mic" data-p="${esc(pzMsg.fortaP.p)}" onclick="pzTransfer(this.dataset.p,'${pzMsg.fortaP.z}',${pzMsg.fortaP.h},true)">Dă-i-o oricum (știu ce fac)</button><button class="btn sec mic" onclick="pzReset();pzMsg=null;render()">Renunț</button></div>` : ""}${pzMsg.forta && pzSel ? `<div class="row" style="margin-top:6px"><button class="btn rosu mic" onclick="pzTinta('${pzMsg.forta.c}','${pzMsg.forta.z}',${pzMsg.forta.h},true)">Mută oricum (știu ce fac)</button><button class="btn sec mic" onclick="pzReset();pzMsg=null;render()">Renunț</button></div>` : ""}</div>`
+  const msg = pzMsg ? `<div id="pzMsg" class="pz-msg ${pzMsg.tip}">${pzMsg.t}${pzMsg.L?.length ? `<ul>${pzMsg.L.map(l => `<li>${pzMsg.html ? l : esc(l)}</li>`).join("")}</ul>` : ""}${pzMsg.fortaC ? `<div class="row" style="margin-top:6px"><button class="btn rosu mic" onclick="pzCerere(true)">Pune-le oricum (știu ce fac)</button></div>` : ""}${pzMsg.fortaP && pzSel ? `<div class="row" style="margin-top:6px"><button class="btn rosu mic" data-p="${esc(pzMsg.fortaP.p)}" onclick="pzTransfer(this.dataset.p,'${pzMsg.fortaP.z}',${pzMsg.fortaP.h},true)">Dă-i-o oricum (știu ce fac)</button><button class="btn sec mic" onclick="pzReset();pzMsg=null;render()">Renunț</button></div>` : ""}${pzMsg.forta && pzSel ? `<div class="row" style="margin-top:6px"><button class="btn rosu mic" onclick="pzTinta('${pzMsg.forta.c}','${pzMsg.forta.z}',${pzMsg.forta.h},true)">Mută oricum (știu ce fac)</button><button class="btn sec mic" onclick="pzReset();pzMsg=null;render()">Renunț</button></div>` : ""}</div>`
     : `<div id="pzMsg" class="pz-msg info">Ia o oră din planșa claselor sau din coloana unui profesor (trage-o cu mouse-ul sau atinge-o) și pune-o în alt loc al aceleiași clase, respectiv al aceluiași profesor. Ora peste care dai merge în PARCARE. Dublu clic pe o oră = o trimiți direct în parcare.</div>`;
   const ne = ver.filter(x => x.nivel === "eroare").length, na = ver.length - ne;
   return `<h2>🧩 Puzzle – mută orele</h2>
@@ -2923,6 +2981,7 @@ function vPuzzle(){
     <button class="btn sec mic" onclick="pzAnuleaza()" ${pzUndo.length ? "" : "disabled"} title="Ctrl+Z">↶ Anulează</button>
     <button class="btn sec mic" onclick="pzReface()" ${pzRedo.length ? "" : "disabled"} title="Ctrl+Y">↷ Refă</button>
     <button class="btn sec mic" onclick="pzLat=!pzLat;render()">${pzLat ? "⇤ Meniul" : "⛶ Ecran lat"}</button>
+    <button class="btn ${pzCerOn ? "acc" : "sec"} mic" title="Scrii ce vrei: clasa, disciplina, ziua și orele – aplicația mută singură" onclick="pzCerOn=!pzCerOn;render()">✍ Cerere</button>
     <button class="btn ${pzTot ? "acc" : "sec"} mic" title="Micșorează orarul ca să încapă toată săptămâna pe ecran" onclick="pzTot=!pzTot;render()">📐 Toată săptămâna</button>
     ${pzVed === "ambele" ? [[50,"½ ½"],[60,"60/40"],[75,"¾ ¼"]].map(([v, t]) => `<button class="btn ${pzRaport === v ? "acc" : "sec"} mic" title="Lățimea claselor față de profesori" onclick="pzRaport=${v};render()">${t}</button>`).join("") : ""}
   </div>
@@ -2933,6 +2992,7 @@ function vPuzzle(){
     <button class="btn sec mic" onclick="pzDeLaCapat()">⟲ De la capăt</button>
     <button class="btn acc mic" onclick="pzAplica()" ${schimbat ? "" : "disabled"}>✔ Aplică în orar</button>
   </div>
+  ${pzCerOn ? pzCerPanel() : ""}
   <div id="pzTab" class="pz-wrap ${pzTot ? "tot" : ""}">
     ${pzVed !== "profesori" ? `<div class="pz-col" style="flex:${pzVed === "clase" ? 1 : pzRaport}"><div class="pz-sus" onscroll="pzSus(this)"><div></div></div><div class="pz-st" onscroll="pzScroll(this)">${tc}</div></div>` : ""}
     ${pzVed !== "clase" ? `<div class="pz-col" style="flex:${pzVed === "profesori" ? 1 : 100 - pzRaport}"><div class="pz-sus" onscroll="pzSus(this)"><div></div></div><div class="pz-dr ${pzVed === "profesori" ? "solo" : ""}" onscroll="pzScroll(this)">${tp}</div></div>` : ""}
