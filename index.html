@@ -135,7 +135,27 @@ table.plansa .gol{background:#fff}
 /* 3.5 – Puzzle */
 body.lat nav{display:none}
 .pz-wrap{display:flex;gap:8px;align-items:stretch;height:520px}
-.pz-wrap>div{background:#fff;border:1px solid var(--border);border-radius:10px;min-width:0;overflow:auto;height:100%}
+.pz-col{display:flex;flex-direction:column;min-width:0;height:100%;background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.pz-col>.pz-st,.pz-col>.pz-dr{flex:1;overflow:auto;min-height:0}
+.pz-sus{overflow-x:auto;overflow-y:hidden;height:16px;flex:none;border-bottom:1px solid var(--border);background:#F5F7FA}
+.pz-sus>div{height:1px}
+.pz-wrap.tot table.pz thead th{height:64px}
+.pz-wrap.tot table.pz th.cl div{font-size:14px}
+.pz-wrap.tot table.pz th.cl small{display:none}
+.pz-wrap.tot table.pz th.pn{font-size:9px}
+.pz-wrap.tot table.pz tbody td,.pz-wrap.tot table.pz tbody th{height:var(--rh,38px)}
+.pz-wrap.tot table.pz td.c .in{height:calc(var(--rh,38px) - 1px)}
+.pz-wrap.tot table.pz th.cl,.pz-wrap.tot table.pz td.c{width:var(--cw,100px)!important;min-width:var(--cw,100px)!important;max-width:var(--cw,100px)!important}
+.pz-wrap.tot table.pz th.pn,.pz-wrap.tot table.pz td.t{width:var(--pw,30px)!important;min-width:var(--pw,30px)!important;max-width:var(--pw,30px)!important}
+.pz-wrap.tot table.pz tbody .zi{font-size:9px;letter-spacing:0;overflow:hidden}
+.pz-wrap.tot table.pz td,.pz-wrap.tot table.pz tbody th{line-height:1}
+.pz-wrap.tot table.pz td.t{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.pz-wrap.tot .mic table.pz td.c .p{display:none}
+.pz-wrap.tot .mic table.pz td.c .d{font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz-wrap.tot .mic table.pz td.t{font-size:8px}
+.pz-wrap.tot .mic table.pz .tm{font-size:8px}
+.pz-wrap.tot .mic table.pz tbody .zi{font-size:8px}
+.pz-wrap.tot .mic table.pz .nr{font-size:9px}
 .pz-bara{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 .pz-bara .sep{width:1px;height:24px;background:var(--border);margin:0 4px}
 table.pz{border-collapse:separate;border-spacing:0;width:auto;font-family:Calibri,"Segoe UI",Inter,sans-serif;table-layout:fixed;border-left:1px solid #9AA4B1}
@@ -2197,7 +2217,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.5.1 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.5.2 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -2398,7 +2418,7 @@ async function exportExcel(){
    Ora peste care dai merge în PARCARE (jos); „Aranjează parcarea”
    caută singur locuri care respectă regulile.
    ============================================================ */
-let pzDinProf = false, pzVed = "ambele", pzLoc = "Șendriceni", pzSel = null, pzHarta = null, pzMsg = null, pzProfHL = null, pzMarc = new Set();
+let pzTot = false, pzDinProf = false, pzVed = "ambele", pzLoc = "Șendriceni", pzSel = null, pzHarta = null, pzMsg = null, pzProfHL = null, pzMarc = new Set();
 let pzUndo = [], pzRedo = [], pzMod = "parcare", pzPachete = true, pzDrag = false, pzLat = false, pzRaport = 60;
 const pzHash = s => { let h = 0; for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
 const PZ_FARA = new Set(["R8","Încadrare","Plan"]); // în ciornă lipsesc ore (sunt în parcare) – nu le arătăm ca erori
@@ -2788,7 +2808,8 @@ function vPuzzle(){
   for(const {z, n} of randuri){
     for(let h = 1; h <= n; h++){
       const inc = h === 1 ? "inc" : "";
-      tc += `<tr class="${inc}">${h === 1 ? `<th class="zi s1" rowspan="${n}">${z.toUpperCase()}</th>` : ""}<td class="nr s2">${h}</td><td class="tm s3">${loc1 ? esc((state.clopot[loc1]?.[z]?.[h] || "").replace(/:/g, ".")) : ""}</td>`;
+      const ziT = pzTot ? z.slice(0, 2).toUpperCase() : z.toUpperCase();
+      tc += `<tr class="${inc}">${h === 1 ? `<th class="zi s1" rowspan="${n}" title="${z}">${ziT}</th>` : ""}<td class="nr s2">${h}</td><td class="tm s3">${loc1 ? esc((state.clopot[loc1]?.[z]?.[h] || "").replace(/:/g, ".")) : ""}</td>`;
       for(const c of clase){
         const x = P.orar[c.id][z][h], k = c.id + "|" + z + "|" + h, are = areContinut(x);
         const cls = ["c"]; if(!are) cls.push("gol"); if(h > pzMax(c.id, z)) cls.push("nuex");
@@ -2799,7 +2820,7 @@ function vPuzzle(){
         tc += `<td class="${cls.join(" ")}" ${ev} ${are ? `draggable="true" ondragstart="pzDS(event,'${c.id}','${z}',${h})" ondragend="pzDE()" ondblclick="pzSel=pzSelGrid('${c.id}','${z}',${h});pzParcheaza()" title="${esc((x.disc || "") + " — " + (x.prof || []).map(q => q.p + (q.per !== "T" ? " (" + PERIOADE[q.per] + ")" : "")).join(", "))}"` : ""}><div class="in">${are ? `<span class="d">${esc(x.disc || "?")}</span><span class="p">${htmlProfi(x)}</span>` : ""}</div></td>`;
       }
       tc += "</tr>";
-      tp += solo ? `<tr class="${inc}">${h === 1 ? `<th class="zi s1" rowspan="${n}">${z.toUpperCase()}</th>` : ""}<td class="nr s2">${h}</td><td class="tm s3">${loc1 ? esc((state.clopot[loc1]?.[z]?.[h] || "").replace(/:/g, ".")) : ""}</td>` : `<tr class="${inc}"><td class="nr s1">${h}</td>`;
+      tp += solo ? `<tr class="${inc}">${h === 1 ? `<th class="zi s1" rowspan="${n}" title="${z}">${ziT}</th>` : ""}<td class="nr s2">${h}</td><td class="tm s3">${loc1 ? esc((state.clopot[loc1]?.[z]?.[h] || "").replace(/:/g, ".")) : ""}</td>` : `<tr class="${inc}"><td class="nr s1">${h}</td>`;
       for(const p of profi){
         const L = occ[p]?.[z]?.[h] || [];
         let conf = false; for(let i = 0; i < L.length; i++) for(let j = i + 1; j < L.length; j++) if(L[i].c !== L[j].c && !compatibile(L[i], L[j])) conf = true;
@@ -2835,6 +2856,7 @@ function vPuzzle(){
     <button class="btn sec mic" onclick="pzAnuleaza()" ${pzUndo.length ? "" : "disabled"} title="Ctrl+Z">↶ Anulează</button>
     <button class="btn sec mic" onclick="pzReface()" ${pzRedo.length ? "" : "disabled"} title="Ctrl+Y">↷ Refă</button>
     <button class="btn sec mic" onclick="pzLat=!pzLat;render()">${pzLat ? "⇤ Meniul" : "⛶ Ecran lat"}</button>
+    <button class="btn ${pzTot ? "acc" : "sec"} mic" title="Micșorează orarul ca să încapă toată săptămâna pe ecran" onclick="pzTot=!pzTot;render()">📐 Toată săptămâna</button>
     ${pzVed === "ambele" ? [[50,"½ ½"],[60,"60/40"],[75,"¾ ¼"]].map(([v, t]) => `<button class="btn ${pzRaport === v ? "acc" : "sec"} mic" title="Lățimea claselor față de profesori" onclick="pzRaport=${v};render()">${t}</button>`).join("") : ""}
   </div>
   <div class="pz-bara">
@@ -2844,9 +2866,9 @@ function vPuzzle(){
     <button class="btn sec mic" onclick="pzDeLaCapat()">⟲ De la capăt</button>
     <button class="btn acc mic" onclick="pzAplica()" ${schimbat ? "" : "disabled"}>✔ Aplică în orar</button>
   </div>
-  <div id="pzTab" class="pz-wrap">
-    ${pzVed !== "profesori" ? `<div class="pz-st" style="flex:${pzVed === "clase" ? 1 : pzRaport}" onscroll="pzScroll(this)">${tc}</div>` : ""}
-    ${pzVed !== "clase" ? `<div class="pz-dr ${pzVed === "profesori" ? "solo" : ""}" style="flex:${pzVed === "profesori" ? 1 : 100 - pzRaport}" onscroll="pzScroll(this)">${pzVed === "profesori" ? `<div class="pz-orar-prof">${tp}</div>` : tp}</div>` : ""}
+  <div id="pzTab" class="pz-wrap ${pzTot ? "tot" : ""}">
+    ${pzVed !== "profesori" ? `<div class="pz-col" style="flex:${pzVed === "clase" ? 1 : pzRaport}"><div class="pz-sus" onscroll="pzSus(this)"><div></div></div><div class="pz-st" onscroll="pzScroll(this)">${tc}</div></div>` : ""}
+    ${pzVed !== "clase" ? `<div class="pz-col" style="flex:${pzVed === "profesori" ? 1 : 100 - pzRaport}"><div class="pz-sus" onscroll="pzSus(this)"><div></div></div><div class="pz-dr ${pzVed === "profesori" ? "solo" : ""}" onscroll="pzScroll(this)">${tp}</div></div>` : ""}
   </div>
   <div class="pz-park" ondragover="event.preventDefault();this.classList.add('peste')" ondragleave="if(!this.contains(event.relatedTarget))this.classList.remove('peste')" ondrop="event.preventDefault();pzDropPark()">
     ${msg}
@@ -2868,20 +2890,38 @@ function pzScroll(el){
   const k = el.classList.contains("pz-st") ? "st" : "dr";
   pzPoz[k] = [el.scrollLeft, el.scrollTop]; pzTop = el.scrollTop;
   if(pzSync) return;
-  const alt = el.parentNode.querySelector(k === "st" ? ".pz-dr" : ".pz-st");
+  const sus = el.parentNode.querySelector(".pz-sus"); if(sus && sus.scrollLeft !== el.scrollLeft) sus.scrollLeft = el.scrollLeft;
+  if(pzSync) return;
+  const alt = document.querySelector("#pzTab " + (k === "st" ? ".pz-dr" : ".pz-st"));
   if(alt && alt.scrollTop !== el.scrollTop){ pzSync = true; alt.scrollTop = el.scrollTop; requestAnimationFrame(() => pzSync = false); }
+}
+/* Bara de derulare de sus: mută planșa la stânga / la dreapta, la fel ca bara de jos. */
+function pzSus(b){ const el = b.parentNode.querySelector(".pz-st,.pz-dr"); if(el && el.scrollLeft !== b.scrollLeft) el.scrollLeft = b.scrollLeft; }
+/* „Toată săptămâna”: rândurile și coloanele se micșorează cât să încapă luni–vineri în fereastră. */
+function pzPotriveste(tab0){
+  for(const el of tab0.querySelectorAll(".pz-st,.pz-dr")){
+    if(!pzTot){ ["--rh","--cw","--pw"].forEach(v => el.style.removeProperty(v)); el.classList.remove("mic"); continue; }
+    const rows = el.querySelectorAll("tbody tr").length || 1, thH = el.querySelector("thead")?.offsetHeight || 64;
+    const rh = Math.max(12, Math.floor((el.clientHeight - thH - 4) / rows));
+    el.style.setProperty("--rh", rh + "px"); el.classList.toggle("mic", rh < 30);
+    const nC = el.querySelectorAll("th.cl").length, nP = el.querySelectorAll("th.pn").length;
+    const fix = [...el.querySelectorAll("thead th.zi,thead th.nr,thead th.tm")].reduce((s, t) => s + t.offsetWidth, 0);
+    if(nC) el.style.setProperty("--cw", Math.max(46, Math.min(140, Math.floor((el.clientWidth - fix - 2) / nC))) + "px");
+    if(nP) el.style.setProperty("--pw", Math.max(18, Math.min(60, Math.floor((el.clientWidth - fix - 2) / nP))) + "px");
+  }
 }
 function pzInaltime(){
   const w = document.getElementById("pzTab"), park = document.querySelector(".pz-park"), hd = document.querySelector("header");
   if(!w || !park) return;
   w.style.height = Math.max(300, window.innerHeight - park.offsetHeight - (hd?.offsetHeight || 60) - 28) + "px";
 }
-window.addEventListener("resize", () => { if(tab === "puzzle") pzInaltime(); });
+window.addEventListener("resize", () => { if(tab === "puzzle") pzDupaRender(); });
 /* Colorează locurile posibile (verde / galben / roșu) fără să refacă pagina – merge și în timpul tragerii. */
 function pzDupaRender(){
   document.body.classList.toggle("lat", tab === "puzzle" && pzLat);
   const tab0 = document.getElementById("pzTab"); if(!tab0) return;
-  pzInaltime();
+  pzInaltime(); pzPotriveste(tab0);
+  tab0.querySelectorAll(".pz-col").forEach(col => { const el = col.querySelector(".pz-st,.pz-dr"), b = col.querySelector(".pz-sus"); b.firstChild.style.width = el.scrollWidth + "px"; b.style.display = el.scrollWidth > el.clientWidth + 2 ? "" : "none"; });
   const st = tab0.querySelector(".pz-st"), dr = tab0.querySelector(".pz-dr");
   pzSync = true;
   if(st){ st.scrollLeft = pzPoz.st[0]; st.scrollTop = pzTop; }
