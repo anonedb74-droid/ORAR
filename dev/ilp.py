@@ -2,7 +2,8 @@
 Minimizează: W_R2 * zile cu două locații + W_F * ferestre + W_SCH * ore mutate (+ W_ZI * zile noi, dacă se permit).
 Fix: blocurile de >=3 ore la rând cu aceiași profesori; ora 1 și ziua fără goluri; maximul pe zi; orele pe tip de celulă;
 fără suprapuneri (P1 cu P2 sunt compatibile); zilele profesorilor (implicit doar cele de acum)."""
-import json, sys, collections, time
+import json, sys, collections, time, os
+PRESOLVE = os.environ.get('PRESOLVE', '1') == '1'
 import numpy as np, unicodedata, re
 def normd(t):
     t = unicodedata.normalize('NFD', (t or '').upper()); t = ''.join(ch for ch in t if unicodedata.category(ch) != 'Mn')
@@ -10,7 +11,8 @@ def normd(t):
 from scipy.optimize import milp, LinearConstraint, Bounds
 from scipy.sparse import coo_matrix
 
-def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_fixati=(), timp=600, lungimi_fixe=False, gap=0.0, zi_fixa=False, libere=(), plafon=None, inghet=(), defixate=None, ban=None, externe=None, banloc=None, banc=None):
+def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_fixati=(), timp=600, lungimi_fixe=False, gap=0.0, zi_fixa=False, libere=(), plafon=None, inghet=(), defixate=None, ban=None, externe=None, banloc=None, banc=None, fixcel=None, liberi=None, W_LIB=0.0):
+    fixcel = fixcel or set(); liberi = liberi or []
     defixate = defixate or {}; ban = ban or set(); externe = externe or {}; banloc = banloc or set(); banc = banc or set()
     libere = set(libere); plafon = plafon or {}; inghet = set(inghet)
     ZF = lambda c: zi_fixa and c not in libere
@@ -38,6 +40,8 @@ def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_
             if c in inghet: f = [True] * len(L)
             if (c, z) in defixate:
                 for k in range(defixate[c, z], len(f)): f[k] = False
+            for k_ in range(len(L)):
+                if (c, z, k_ + 1) in fixcel: f[k_] = True  # celule fixe (ex. orele remediale fără profesor)
             FIX[c][z] = f
             if L: mn = min(mn, len(L))
         lmin[c] = mn
@@ -260,15 +264,45 @@ def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_
                 zn = var(cost=W_ZI)
                 for h in hs:
                     for v, per, c in prez.get((p, z, h), []): con_ineq(con, [(zn, 1), (v, -1)], 0, None)
+    # liberi: (grup de profesori, zi, oră, minim, locația) – cel puțin „minim” profesori din grup sunt liberi la acea oră
+    # și pot ajunge în locația dată (fără oră, fără drum prea scurt înainte/după) – ex. orele remediale fără profesor
+    mins_ = lambda t: int(t[:2]) * 60 + int(t[3:5])
+    for grup, z, h, kmin, lt in liberi:
+        fs = []
+        a0 = clop[lt][z][str(h)]
+        for p in grup:
+            if fixP.get((p, z, h)): continue
+            f = var(cost=(-W_LIB if W_LIB else 0.0))
+            ok = True
+            for v, per, c in prez.get((p, z, h), []): con_ineq(con, [(f, 1), (v, 1)], None, 1)
+            for h2 in range(1, 8):
+                if h2 == h: continue
+                for v2, l2, fx in [(v, loc[c], 0) for v, per, c in prez.get((p, z, h2), [])] + [(None, loc[c], 1) for c, per in fixP.get((p, z, h2), [])]:
+                    if l2 == lt: continue
+                    b0 = clop[l2][z].get(str(h2))
+                    if not b0: continue
+                    prag = 5 if {l2, lt} == {'Ghilea', 'Șendriceni'} else 15
+                    gap_ = (mins_(a0[:5]) - mins_(b0[6:])) if h2 < h else (mins_(b0[:5]) - mins_(a0[6:]))
+                    if gap_ >= prag: continue
+                    if fx: ok = False
+                    else: con_ineq(con, [(f, 1), (v2, 1)], None, 1)
+            if not ok: ub[f] = 0
+            fs.append((f, 1))
+        con_ineq(con, fs, kmin, None)
     A_ = coo_matrix((vals, (rows, cols)), shape=(nr, nv)).tocsr()
     lo_ = np.array([-np.inf if v is None else v for v in rlo]); hi_ = np.array([np.inf if v is None else v for v in rhi])
     print('variabile', nv, 'restricții', nr, file=sys.stderr)
     t = time.time()
     res = milp(c=np.array(obj), constraints=LinearConstraint(A_, lo_, hi_), integrality=np.array(integ), bounds=Bounds(np.array(lb), np.array(ub)),
-               options={'time_limit': timp, 'disp': False, 'mip_rel_gap': gap})
+               options={'time_limit': timp, 'disp': os.environ.get('DISP') == '1', 'mip_rel_gap': gap, 'presolve': PRESOLVE, 'node_limit': 10**9})
+    print('bound', getattr(res, 'mip_dual_bound', None), getattr(res, 'mip_gap', None), getattr(res, 'mip_node_count', None), file=sys.stderr)
     print('stare', res.status, res.message, 'timp', round(time.time() - t), 'obiectiv', res.fun, file=sys.stderr)
     if res.x is None: return None
     xv = res.x
+    import collections as _c; _b=_c.Counter()
+    for i_,cst in enumerate(obj):
+        if cst: _b[cst]+=cst*xv[i_]
+    print('defalcare', {k: round(v,1) for k,v in _b.items()}, file=sys.stderr)
     nou = {}
     for c in G0:
         nou[c] = {}
