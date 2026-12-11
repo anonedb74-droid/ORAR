@@ -232,6 +232,7 @@ table.pz td.t{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pz-chip.sel{outline:3px solid var(--track);background:#FFF9E5}
 .pz-chip.alt{opacity:.6}
 .pz-chip .m{color:var(--danger)}
+.pz-chip .pz-loc{margin-top:3px;padding:1px 7px;font-size:11px;cursor:pointer}
 .pz-msg{border-radius:8px;padding:5px 10px;margin-bottom:6px;font-size:13px;max-height:72px;overflow:auto}
 .pz-msg.err{background:#FDE2DF;border:1px solid #E9A49B}
 .pz-msg.ok{background:#E3F3E8;border:1px solid #A9D7B6}
@@ -2459,7 +2460,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.15.0 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.16.0 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -2917,6 +2918,14 @@ function pzParcheaza(){
   pzMsg = {tip: "ok", t: `🅿 ${esc(s.c)} · ${pzNume(cel, s.b - s.a + 1)} a mers în PARCARE (era ${s.z}, ora ${s.a}).`};
   pzReset(); saveState(); render();
 }
+/* „↩ Pune la loc”: ora din parcare se întoarce unde era (z0, h0); ce e acum acolo merge în parcare (sau se schimbă, după modul ales). */
+function pzPuneLaLoc(i){
+  const P = pz(), e = P.parcare[i]; if(!e) return;
+  if(!e.z0 || !e.h0){ toast("Nu știu unde era ora asta."); return; }
+  if(!pzVizibila(e.c)) pzLoc = clasa(e.c)?.locatie || "Toate";
+  pzMarc = new Set(); pzReset(); pzSel = {src: "park", i};
+  pzTinta(e.c, e.z0, e.h0);
+}
 function pzClickPark(i){
   const P = pz(), e = P.parcare[i]; if(!e) return;
   if(pzSel && pzSel.src === "park" && pzSel.i === i){ pzReset(); pzMsg = null; render(); return; }
@@ -3287,10 +3296,10 @@ function vPuzzle(){
   const chips = P.parcare.map((e, i) => {
     const viz = pzVizibila(e.c), s = pzSel?.src === "park" && pzSel.i === i;
     return `<div class="pz-chip ${clasa(e.c)?.locatie === "Dorohoi" ? "D" : "S"} ${s ? "sel" : ""} ${viz ? "" : "alt"}" draggable="true" ondragstart="pzDSPark(event,${i})" ondragend="pzDE()" onclick="pzClickPark(${i})" title="${esc(e.motiv || "Trage-o în planșă sau atinge-o, apoi atinge locul.")}">
-      <b>${esc(e.c)}${e.len > 1 ? ` · pachet ${e.len} ore` : ""}${e.motiv ? ` <span class="m">⚠</span>` : ""}</b>${esc(e.cel.disc || "?")}<br><span class="muted">${(e.cel.prof || []).map(q => esc(scurt(q.p))).join(", ")} · era ${e.z0}, ora ${e.h0}${viz ? "" : " · la " + esc(clasa(e.c)?.locatie || "")}</span></div>`;
+      <b>${esc(e.c)}${e.len > 1 ? ` · pachet ${e.len} ore` : ""}${e.motiv ? ` <span class="m">⚠</span>` : ""}</b>${esc(e.cel.disc || "?")}<br><span class="muted">${(e.cel.prof || []).map(q => esc(scurt(q.p))).join(", ")} · era ${e.z0}, ora ${e.h0}${viz ? "" : " · la " + esc(clasa(e.c)?.locatie || "")}</span>${e.z0 && e.h0 ? `<br><button class="btn sec mic pz-loc" draggable="false" title="O pune înapoi la ${esc(e.c)}, ${e.z0}, ora ${e.h0}" onclick="event.stopPropagation();pzPuneLaLoc(${i})" ondragstart="event.preventDefault();event.stopPropagation()">↩ Pune la loc</button>` : ""}</div>`;
   }).join("");
   const msg = pzMsg ? `<div id="pzMsg" class="pz-msg ${pzMsg.tip}">${pzMsg.t}${pzMsg.L?.length ? `<ul>${pzMsg.L.map(l => `<li>${pzMsg.html ? l : esc(l)}</li>`).join("")}</ul>` : ""}${pzMsg.fortaR ? `<div class="row" style="margin-top:6px"><button class="btn rosu mic" onclick="pzRemAdauga(true)">Adaug-o oricum</button></div>` : ""}${pzMsg.fortaC ? `<div class="row" style="margin-top:6px"><button class="btn rosu mic" onclick="pzCerere(true)">Pune-le oricum (știu ce fac)</button></div>` : ""}${pzMsg.fortaP && pzSel ? `<div class="row" style="margin-top:6px"><button class="btn rosu mic" data-p="${esc(pzMsg.fortaP.p)}" onclick="pzTransfer(this.dataset.p,'${pzMsg.fortaP.z}',${pzMsg.fortaP.h},true)">Dă-i-o oricum (știu ce fac)</button><button class="btn sec mic" onclick="pzReset();pzMsg=null;render()">Renunț</button></div>` : ""}${pzMsg.forta && pzSel ? `<div class="row" style="margin-top:6px"><button class="btn rosu mic" onclick="pzTinta('${pzMsg.forta.c}','${pzMsg.forta.z}',${pzMsg.forta.h},true)">Mută oricum (știu ce fac)</button><button class="btn sec mic" onclick="pzReset();pzMsg=null;render()">Renunț</button></div>` : ""}</div>`
-    : `<div id="pzMsg" class="pz-msg info">Ia o oră din planșa claselor sau din coloana unui profesor (trage-o cu mouse-ul sau atinge-o) și pune-o în alt loc al aceleiași clase, respectiv al aceluiași profesor. Ora peste care dai merge în PARCARE. Dublu clic pe o oră = o trimiți direct în parcare.</div>`;
+    : `<div id="pzMsg" class="pz-msg info">Ia o oră din planșa claselor sau din coloana unui profesor (trage-o cu mouse-ul sau atinge-o) și pune-o în alt loc al aceleiași clase, respectiv al aceluiași profesor. Ora peste care dai merge în PARCARE. Dublu clic pe o oră = o trimiți direct în parcare. Butonul „↩ Pune la loc” de pe o oră din parcare o întoarce unde era.</div>`;
   const ne = ver.filter(x => x.nivel === "eroare").length, na = ver.length - ne;
   return `<h2>🧩 Puzzle – mută orele</h2>
   ${alterat ? `<div class="banner">⚠ <span class="grow">Orarul adevărat s-a schimbat în alt tab după ce ai început ciorna. Ciorna nu are acele schimbări.</span><button class="btn mic" onclick="pzDeLaCapat()">Pornește din nou de la orarul adevărat</button></div>` : ""}
