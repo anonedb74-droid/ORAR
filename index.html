@@ -736,6 +736,24 @@ CORECTURI.push({id:"2026-12-13-fedor-luni", text:"Orar nou (13.12, a doua corect
     s.meta.puzzle = null;
     s.meta.comparaVersiune = "v-inainte-13-12-fedor";
   }});
+const D15_MUTARI = [["XII C", "Marți", 2, {"disc": "BIOLOGIE", "prof": [{"p": "Ciocan Ramona Mariana", "per": "T"}]}, {"disc": "TIC", "prof": [{"p": "Bejinariu Mihai Romeo", "per": "T"}]}], ["XII C", "Marți", 3, {"disc": "TIC", "prof": [{"p": "Bejinariu Mihai Romeo", "per": "T"}]}, {"disc": "BIOLOGIE", "prof": [{"p": "Ciocan Ramona Mariana", "per": "T"}]}], ["XII C", "Marți", 4, {"disc": "BOLI OBSTETRICALE", "prof": [{"p": "Ivanescu Vlad Andrei", "per": "T"}]}, {"disc": "BIOLOGIE", "prof": [{"p": "Ciocan Ramona Mariana", "per": "T"}]}], ["XII C", "Marți", 6, {"disc": "NOTIUNI DE TOXICOLOGIE", "prof": [{"p": "Ivanescu Vlad Andrei", "per": "T"}]}, {"disc": "BOLI OBSTETRICALE", "prof": [{"p": "Ivanescu Vlad Andrei", "per": "T"}]}], ["XII C", "Miercuri", 7, {"disc": "BIOLOGIE", "prof": [{"p": "Ciocan Ramona Mariana", "per": "T"}]}, {"disc": "NOTIUNI DE TOXICOLOGIE", "prof": [{"p": "Ivanescu Vlad Andrei", "per": "T"}]}], ["XI F", "Miercuri", 3, {"disc": "LB. ROMÂNĂ", "prof": [{"p": "Teoanu Anamaria", "per": "T"}]}, {"disc": "MATEMATICĂ", "prof": [{"p": "Gheorghiescu Dorin", "per": "T"}]}], ["XI F", "Miercuri", 6, {"disc": "MATEMATICĂ", "prof": [{"p": "Gheorghiescu Dorin", "per": "T"}]}, {"disc": "LB. ROMÂNĂ", "prof": [{"p": "Teoanu Anamaria", "per": "T"}]}]];
+CORECTURI.push({id:"2026-12-13-remedial-ciocan-gheorghiescu", text:"Orar nou (13.12, seara): Ciocan și Gheorghiescu sunt liberi miercuri orele 6–7 pentru pregătirea remedială. XII C: marți 2 TIC, 3–4 Biologie, 5–6 Boli obstetricale; miercuri ora 7 Noțiuni de toxicologie (Ivănescu). XI F miercuri: ora 3 Matematică, ora 6 Lb. română. Versiunea de dinainte e salvată.",
+  f: s => {
+    if(s.an !== "2026-2027") return false;
+    const k = x => areContinut(x) ? JSON.stringify(x) : "null";
+    if(!(s.meta.corecturi || []).includes("2026-12-13-fedor-luni")) return false;
+    if(!D15_MUTARI.every(([c, z, h, v]) => k(s.orar[c]?.[z]?.[h]) === k(v))){
+      setTimeout(() => toast("Corectura remedial Ciocan/Gheorghiescu (13.12) nu s-a aplicat: orarul tău diferă de cel așteptat. Spune-i lui Claude."), 2700); return false;
+    }
+    s.meta.versiuni ??= [];
+    s.meta.versiuni.push({id:"v-inainte-13-12-remedial", nume:"Înainte de remedialul Ciocan și Gheorghiescu (13.12.2026)", data:new Date().toISOString(), orar: clone(s.orar)});
+    for(const [c, z, h, v, n] of D15_MUTARI){
+      s.orar[c][z] ??= {};
+      if(n) s.orar[c][z][h] = clone(n); else delete s.orar[c][z][h];
+    }
+    s.meta.puzzle = null;
+    s.meta.comparaVersiune = "v-inainte-13-12-remedial";
+  }});
 function aplicaCorecturi(){
   state.meta.corecturi ??= [];
   for(const c of CORECTURI){
@@ -2507,7 +2525,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.20.0 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.20.1 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -4668,6 +4686,14 @@ CORECTURI.push({id:"2026-12-13-cerinte-ghilea", text:"Tab nou „Cerințe și re
       ["disc_max_zi", {disc:"EDUCATIE FIZICA", n:1}, "R24: o singură oră de educație fizică pe zi la o clasă"]
     ];
     for(const [tip, p, text] of L){ if(p.ore && tip === "ora_fixa" && !p.ore.length) continue; s.cerinte.push({id:cerId(), tip, p, text, activ:true, data:"2026-12-13"}); }
+  }});
+CORECTURI.push({id:"2026-12-13-cerinte-remedial-2ore", text:"Cerințe noi: Ciocan și Gheorghiescu liberi miercuri orele 6 și 7 (pregătirea remedială), ca recalcularea să nu le pună ore acolo.",
+  f: s => {
+    cerInit(s);
+    if(s.an !== "2026-2027") return false;
+    if(!(s.meta.corecturi || []).includes("2026-12-13-remedial-ciocan-gheorghiescu")) return false;
+    const P = n => s.profesori.find(x => x.startsWith(n)) || n;
+    for(const n of ["Ciocan", "Gheorghiescu"]) s.cerinte.push({id:cerId(), tip:"prof_liber", p:{prof:P(n), zile:["Miercuri"], ore:[6, 7]}, text:n + ": liber miercuri orele 6 și 7 (remedial)", activ:true, data:"2026-12-13"});
   }});
 
 /* ---------- verificarea Ghilea (suprapuneri și drum) ---------- */
