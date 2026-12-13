@@ -2501,7 +2501,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.18.0 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.18.1 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -2971,7 +2971,7 @@ function pzAlege(sel){
   pzSel = sel; pzHarta = pzCalcHarta(sel);
   const P = pz(), it = pzItem(P, sel);
   const n = Object.values(pzHarta.map).filter(r => !r.err.length || r.cm).length;
-  pzMsg = {tip: "info", t: `Ai luat <b>${esc(it.c)} · ${pzNume(it.cel, it.len)}</b>. În coloana ${esc(it.c)} și în coloana ${(it.cel.prof || []).length > 1 ? "profesorilor" : "profesorului"} ${esc((it.cel.prof || []).map(q => scurt(q.p)).join(", "))}: <span style="background:#DFF3E4;padding:0 4px">verde</span> = se poate, <span style="background:#FFF1C9;padding:0 4px">galben</span> = se poate, cu atenționări, <span style="background:#FFC78A;padding:0 4px">portocaliu</span> = se poate, dar mai trebuie mutate ore, <span style="background:#F8D0CB;padding:0 4px">roșu</span> = nu se poate. ${n ? n + " locuri posibile." : "<b class='rau'>Niciun loc posibil acum.</b>"}${pzHarta.plecare.length ? ` <i>Când pleacă de aici: ${pzHarta.plecare.map(x => esc(x.text)).join(" ")}</i>` : ""} Treci cu mouse-ul peste o căsuță ca să vezi de ce. Ca s-o scoți, las-o în PARCARE. Dacă o tragi în coloana <b>altui profesor</b>, o preia el (roșu dacă nu e în catedra lui) și rămâne mov până i-o dai înapoi.`};
+  pzMsg = {tip: "info", t: `Ai luat <b>${esc(it.c)} · ${pzNume(it.cel, it.len)}</b>. Treci peste locul unde vrei s-o pui: <span style="background:#DFF3E4;padding:0 4px">verde</span> = se poate, <span style="background:#FFF1C9;padding:0 4px">galben</span> = se poate, cu atenționări, <span style="background:#FFC78A;padding:0 4px">portocaliu</span> = se poate, dar mai trebuie mutate ore, <span style="background:#F8D0CB;padding:0 4px">roșu</span> = nu se poate. ${n ? n + " locuri posibile." : "<b class='rau'>Niciun loc posibil acum.</b>"}${pzHarta.plecare.length ? ` <i>Când pleacă de aici: ${pzHarta.plecare.map(x => esc(x.text)).join(" ")}</i>` : ""} Ca s-o scoți, las-o în PARCARE. Dacă o tragi în coloana <b>altui profesor</b>, o preia el (roșu dacă nu e în catedra lui) și rămâne mov până i-o dai înapoi.`};
 }
 function pzIaDeMutat(c, z, h){
   if(!pzVizibila(c)) pzLoc = clasa(c)?.locatie || "Toate";
@@ -3059,6 +3059,7 @@ function pzArata(c, z, h){
   const pr = new Set((it.cel.prof || []).map(q => q.p));
   [...document.querySelectorAll("#pzTab td.c")].find(t => t.dataset.k === c + "|" + z + "|" + h)?.classList.add("hover");
   document.querySelectorAll("#pzTab td.t").forEach(t => { if(t.dataset.z === z && +t.dataset.h === h && pr.has(t.dataset.p)) t.classList.add("hover"); });
+  pzCuloare(z, h);
   const r = pzHarta.map[z + "|" + h];
   if(!r){ box.className = "pz-msg info"; box.innerHTML = "Aici era ora. Las-o tot aici ca să renunți."; return; }
   if(r.err.length && !r.cm){ box.className = "pz-msg err"; box.innerHTML = `✖ <b>Nu se poate</b> la ${z}, ora ${h}:<ul>${(r.an?.blocat || r.err.map(x => x.text)).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`; return; }
@@ -3104,7 +3105,7 @@ function pzArataP(td){
   if(!pzSel || !pzHarta || pzMsg?.fortaP || pzMsg?.forta) return;
   const p = td.dataset.p, box = document.getElementById("pzMsg");
   if(!pzProfiItem().has(p)){
-    document.querySelectorAll("#pzTab td.hover").forEach(t => t.classList.remove("hover"));
+    document.querySelectorAll("#pzTab td.c,#pzTab td.t").forEach(t => t.classList.remove("hover", "pz-ok", "pz-mai", "pz-cm", "pz-nu"));
     td.classList.add("hover");
     if(box){
       const z = td.dataset.z, h = +td.dataset.h, r = pzVerTransfer(p, z, h);
@@ -3496,26 +3497,23 @@ function pzDupaRender(){
   tab0.querySelectorAll("td.c,td.t").forEach(td => td.classList.remove("pz-ok", "pz-mai", "pz-cm", "pz-nu", "sel", "hover"));
   tab0.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
   if(!pzSel || !pzHarta) return;
-  const P = pz(), it = pzItem(P, pzSel);
-  for(const td of tab0.querySelectorAll("td.c")){
-    const [c, z, h] = td.dataset.k.split("|");
-    if(c !== it.c) continue;
-    if(pzSel.src === "grid" && z === pzSel.z && +h >= pzSel.a && +h <= pzSel.b){ td.classList.add("sel"); continue; }
-    const r = pzHarta.map[z + "|" + h]; if(!r) continue;
-    td.classList.add(r.cm ? "pz-cm" : r.err.length ? "pz-nu" : r.warn.length ? "pz-mai" : "pz-ok");
+  /* Se bifează DOAR ora luată (în clasă și la profesorul ei); culorile apar numai pe locul peste care treci. */
+  const it = pzItem(pz(), pzSel), pr = new Set((it.cel.prof || []).map(q => q.p));
+  if(pzSel.src === "grid"){
+    const inOra = (z, h) => z === pzSel.z && h >= pzSel.a && h <= pzSel.b;
+    tab0.querySelectorAll("td.c").forEach(td => { const [c, z, h] = td.dataset.k.split("|"); if(c === it.c && inOra(z, +h)) td.classList.add("sel"); });
+    tab0.querySelectorAll("td.t").forEach(td => { if(pr.has(td.dataset.p) && inOra(td.dataset.z, +td.dataset.h)) td.classList.add("sel"); });
   }
-  const pr = new Set((it.cel.prof || []).map(q => q.p));
-  tab0.querySelectorAll("[data-p]").forEach(e => { if(pr.has(e.dataset.p)) e.classList.add("hl"); });
-  // în coloana profesorului: aceleași culori ca în planșa clasei (verde / galben / roșu)
-  tab0.querySelectorAll("td.t").forEach(td => {
-    if(!pr.has(td.dataset.p)) return;
-    const z = td.dataset.z, h = +td.dataset.h;
-    if(pzSel.src === "grid" && z === pzSel.z && h >= pzSel.a && h <= pzSel.b){ td.classList.add("sel"); return; }
-    const r = pzHarta.map[z + "|" + h]; if(!r) return;
-    td.classList.add(r.cm ? "pz-cm" : r.err.length ? "pz-nu" : r.warn.length ? "pz-mai" : "pz-ok");
-  });
-  const th = tab0.querySelector("th.pn.hl");
+  const th = [...tab0.querySelectorAll("th.pn")].find(e => pr.has(e.dataset.p));
   if(th && dr && !pzDinProf && (th.offsetLeft < dr.scrollLeft + 20 || th.offsetLeft > dr.scrollLeft + dr.clientWidth - 40)) dr.scrollLeft = Math.max(0, th.offsetLeft - 40);
+}
+/* Colorează doar căsuțele peste care ești: verde / galben / portocaliu / roșu. */
+function pzCuloare(z, h){
+  const tab0 = document.getElementById("pzTab"); if(!tab0) return;
+  tab0.querySelectorAll("td.c,td.t").forEach(td => td.classList.remove("pz-ok", "pz-mai", "pz-cm", "pz-nu"));
+  const r = pzHarta?.map[z + "|" + h]; if(!r) return;
+  const cls = r.cm ? "pz-cm" : r.err.length ? "pz-nu" : r.warn.length ? "pz-mai" : "pz-ok";
+  tab0.querySelectorAll("td.hover").forEach(td => td.classList.add(cls));
 }
 document.addEventListener("keydown", e => {
   if(tab !== "puzzle" || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) return;
