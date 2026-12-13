@@ -9,6 +9,8 @@ Nu sunt necesare pentru rularea aplicației (aceasta e doar `index.html` din ră
 | `propunere_v2.0.json` | Orarul reorganizat (5 zile în două locații, 9 ferestre). |
 | `extract_app.py` | Construiește `data_initial.json` din Excelurile școlii (ORAR 2026-2027.xlsm, ORAR CLASE, CATEDRE). |
 | `ilp.py` | Reorganizarea cu programare liniară în numere întregi (scipy/HiGHS): R2, R7, R13–R17, maximul pe zi, fără suprapuneri; `--inp`, `--zf 1` (zilele fixe), `--libere "X D,..."` (clase dezlegate), `--wr2`, `--timp`. |
+| `cerinte.js` | Sursa tabului „Cerințe și recalculare” (3.20.0), inserată în `index.html`: interpretorul de cerințe (fără AI), modelul ILP portat din `ilp.py`, verificarea Ghilea, Excelul cu modificările. `/*__GHILEA__*/null` se înlocuiește cu `ghilea.json`. |
+| `../solver-worker.js`, `../highs.js`, `../highs.wasm` | Calculul în browser: HiGHS 1.16 (npm `highs`) în WebAssembly, într-un Web Worker; primește modelul în format LP. |
 | `optim.js` | Variantă euristică (căutare locală), mai slabă; păstrată pentru generatorul din aplicație. |
 | `ev.py`, `chk.py`, `tr.py`, `comp.py`, `base.py` | Evaluare: ferestre și R2, R14/R15, mutările între locații (R16/R17), comparația pe profesori. |
 | `build2.py`, `analiza.py`, `excel.py` | Planurile-cadru transcrise și verificarea practicii (`Verificare practica 2026-2027.xlsx`). |

@@ -1,6 +1,6 @@
 // ORAR – service worker: rețeaua întâi, apoi cache (merge și fără semnal)
-const CACHE_NAME = "orar-cache-v64";
-const FISIERE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE_NAME = "orar-cache-v65";
+const FISIERE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./solver-worker.js", "./highs.js", "./highs.wasm"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(FISIERE))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE_NAME).map(n => caches.delete(n))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
