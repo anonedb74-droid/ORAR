@@ -185,7 +185,7 @@ table.pz tr.inc td,table.pz tr.inc th{border-top:3px solid #111}
 table.pz thead th{border-bottom:2px solid #555}
 table.pz td.c.gol{background:#FAFBFC}
 table.pz td.c.nuex{background:repeating-linear-gradient(45deg,#F1F3F6,#F1F3F6 4px,#E3E7EC 4px,#E3E7EC 8px)}
-table.pz td.c.mutat{background:#CFE0FF}
+table.pz td.c.mutat{background:#9EC0FF!important;box-shadow:inset 0 0 0 3px #1F5FD0}
 table.pz td.c.err{background:#FDE2DF} table.pz td.c.warn{background:#FFF1C9}
 table.pz td.c.marc{box-shadow:inset 0 0 0 3px #7B4FD6}
 table.pz td.c.ph{box-shadow:inset 0 0 0 3px var(--infield)}
@@ -223,6 +223,7 @@ table.pz td.t.hl{box-shadow:inset 0 0 0 2px var(--track)}
 table.pz td.t.mutat{box-shadow:inset 0 0 0 3px #1F5FD0}
 table.pz td.c.pz-cm,table.pz td.t.pz-cm{background:#FFC78A!important}
 table.pz td.c.demutat,table.pz td.t.demutat{background:#FFB25C!important;outline:3px dashed #B34700;outline-offset:-3px}
+.pz-sc{display:block;font-size:9px;font-weight:700;color:#7A2E00;background:#FFB25C;line-height:1.15;white-space:nowrap;overflow:hidden}
 .pz-dm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-height:74px;overflow:auto;margin-bottom:6px;font-size:13px}
 table.pz td.t.ph{box-shadow:inset 0 0 0 2px var(--infield)}
 table.pz td.t{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -2501,7 +2502,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.18.1 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.19.0 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -2925,7 +2926,7 @@ function pzAnaliza(B, S, err){
     }
     if(!vin.length){ blocat.push(e.text); continue; }
     const pachet = vin.find(v => pzPachet(S.orar, v.c, v.z, v.h));
-    if(pachet){ blocat.push(`${e.text} În cale e pachetul de ore de la ${pachet.c} (${pachet.z}), care nu se desface.`); continue; }
+    if(pachet) blocat.push(`${e.text} În cale e pachetul de ore de la ${pachet.c} (${pachet.z}), care nu se desface.`);
     for(const v of vin){
       const id = v.c + "|" + v.z + "|" + v.h + "|" + e.text;
       if(!vazut.has(id)){ vazut.add(id); lista.push({...v, err: e.text, k: pzK(S.orar[v.c][v.z][v.h])}); }
@@ -3356,6 +3357,17 @@ function vPuzzle(){
   const alterat = P.baza !== pzHash(JSON.stringify(state.orar));
   const loc1 = pzLoc === "Toate" ? null : pzLoc;
   const dm = pzDeMutat(P), dmK = new Set(dm.map(v => v.c + "|" + v.z + "|" + v.h));
+  // ce a ieșit din orar (e în parcare) se arată la locul de unde a plecat
+  const scoase = {};
+  P.parcare.forEach(e => { if(e.z0 && e.h0) for(let j = 0; j < e.len; j++) (scoase[e.c + "|" + e.z0 + "|" + (e.h0 + j)] ??= []).push(e); });
+  // goluri noi ale clasei (R7) – trebuie aduse ore acolo
+  const goluri = new Set();
+  for(const c of clase) for(const z of ZILE){
+    if(pzK(P.orar[c.id][z]) === pzK(state.orar[c.id]?.[z] || {})) continue;
+    const vechi = new Set(pzClasaZi(state.orar, c.id, z).map(x => x.text)), zi = P.orar[c.id][z];
+    const ore = Object.keys(zi).filter(h => areContinut(zi[h]) && !zi[h].rem).map(Number);
+    if(pzClasaZi(P.orar, c.id, z).some(x => x.regula === "R7" && !vechi.has(x.text))) for(let h = 1; h < Math.max(0, ...ore); h++) if(!ore.includes(h) && areContinut(state.orar[c.id]?.[z]?.[h])) goluri.add(c.id + "|" + z + "|" + h);
+  }
   // tabelul claselor
   let tc = `<table class="pz"><thead><tr><th class="zi s1">ZIUA</th><th class="nr s2"></th><th class="tm s3">${loc1 ? "ORELE" : ""}</th>${clase.map(c => `<th class="cl ${pzClsHL === c.id ? "ch" : ""}" data-c="${esc(c.id)}" onclick="pzCH(this.dataset.c)" title="Atinge ca să vezi clasa ${esc(c.id)} în altă culoare, și în orarul profesorilor"><div>${esc(c.id)}</div><small>${esc(eticheta(c))}</small>${pzLoc === "Toate" ? `<small class="tag ${c.locatie}">${c.locatie}</small>` : ""}</th>`).join("")}</tr></thead><tbody>`;
   const solo = pzVed === "profesori";
@@ -3369,13 +3381,13 @@ function vPuzzle(){
         const x = P.orar[c.id][z][h], k = c.id + "|" + z + "|" + h, are = areContinut(x);
         const cls = ["c"]; if(!are) cls.push("gol"); if(h > pzMax(c.id, z)) cls.push("nuex");
         if(pzK(x) !== pzK(state.orar[c.id]?.[z]?.[h])) cls.push("mutat");
-        if(verCel[k]) cls.push(verCel[k]); if(pzMarc.has(k)) cls.push("marc"); if(dmK.has(k)) cls.push("demutat");
+        if(verCel[k]) cls.push(verCel[k]); if(pzMarc.has(k)) cls.push("marc"); if(dmK.has(k) || goluri.has(k)) cls.push("demutat");
         if(pzProfHL && x?.prof?.some(q => q.p === pzProfHL)) cls.push("ph");
         if(pzClsHL === c.id) cls.push("col-ch");
         if(x?.imprumut) cls.push("impr");
         if(x?.rem) cls.push("rem");
         const ev = `data-k="${esc(k)}" onclick="pzClick('${c.id}','${z}',${h})" ondragover="event.preventDefault()" ondragenter="pzArata('${c.id}','${z}',${h})" ondrop="event.preventDefault();pzDrop('${c.id}','${z}',${h})" onmouseenter="pzArata('${c.id}','${z}',${h})"`;
-        tc += `<td class="${cls.join(" ")}" ${ev} ${are ? `draggable="true" ondragstart="pzDS(event,'${c.id}','${z}',${h})" ondragend="pzDE()" ondblclick="pzSel=pzSelGrid('${c.id}','${z}',${h});pzParcheaza()" title="${esc((x.disc || "") + " — " + (x.prof || []).map(q => q.p + (q.per !== "T" ? " (" + PERIOADE[q.per] + ")" : "")).join(", ") + (x.imprumut ? " · ÎMPRUMUTATĂ de la " + x.imprumut.de + " – dă-i-o înapoi trăgând-o în coloana lui" : ""))}"` : ""}><div class="in">${are ? `<span class="d">${esc(x.disc || "?")}</span><span class="p">${htmlProfi(x)}</span>` : ""}</div></td>`;
+        tc += `<td class="${cls.join(" ")}" ${ev} ${are ? `draggable="true" ondragstart="pzDS(event,'${c.id}','${z}',${h})" ondragend="pzDE()" ondblclick="pzSel=pzSelGrid('${c.id}','${z}',${h});pzParcheaza()" title="${esc((x.disc || "") + " — " + (x.prof || []).map(q => q.p + (q.per !== "T" ? " (" + PERIOADE[q.per] + ")" : "")).join(", ") + (x.imprumut ? " · ÎMPRUMUTATĂ de la " + x.imprumut.de + " – dă-i-o înapoi trăgând-o în coloana lui" : ""))}"` : ""}><div class="in">${are ? `<span class="d">${esc(x.disc || "?")}</span>` : ""}${scoase[k] ? `<span class="pz-sc">↪ de mutat: ${scoase[k].map(e => esc(e.cel.disc || "?")).join(", ")}</span>` : are ? `<span class="p">${htmlProfi(x)}</span>` : goluri.has(k) ? `<span class="pz-sc">↪ gol de umplut</span>` : cls.includes("mutat") ? `<span class="p">a plecat de aici</span>` : ""}</div></td>`;
       }
       tc += "</tr>";
       tp += solo ? `<tr class="${inc}">${h === 1 ? `<th class="zi s1" rowspan="${n}" title="${z}">${ziT}</th>` : ""}<td class="nr s2">${h}</td><td class="tm s3">${loc1 ? esc((state.clopot[loc1]?.[z]?.[h] || "").replace(/:/g, ".")) : ""}</td>` : `<tr class="${inc}"><td class="nr s1">${h}</td>`;
@@ -3388,8 +3400,9 @@ function vPuzzle(){
         if(L.some(x => x.imp)) cls += " impr";
         if(L.some(x => x.rem)) cls += " remx";
         if(L.some(x => pzK(P.orar[x.c]?.[z]?.[h]) !== pzK(state.orar[x.c]?.[z]?.[h]))) cls += " mutat";
-        if(L.some(x => dmK.has(x.c + "|" + z + "|" + h))) cls += " demutat";
-        tp += `<td class="t ${cls} ${pzProfHL === p ? "ph" : ""}" data-p="${esc(p)}" data-z="${z}" data-h="${h}" onclick="pzClickP(this)" ondragover="event.preventDefault()" ondragenter="pzArataP(this)" onmouseenter="pzArataP(this)" ondrop="event.preventDefault();pzDropP(this)" ${L.length ? `draggable="true" ondragstart="pzDSP(event,this)" ondragend="pzDE()"` : ""} title="${esc(p + ", " + z + ", ora " + h + (L.length ? ": " + L.map(x => x.c + " – " + x.disc + " (" + x.loc + ")").join("; ") : " – liber"))}${conf ? " · SUPRAPUNERE" : ""}">${L.map(codProf).join(" ")}</td>`;
+        const sc = clase.flatMap(c => (scoase[c.id + "|" + z + "|" + h] || []).filter(e => e.cel.prof?.some(q => q.p === p)));
+        if(sc.length || L.some(x => dmK.has(x.c + "|" + z + "|" + h))) cls += " demutat";
+        tp += `<td class="t ${cls} ${pzProfHL === p ? "ph" : ""}" data-p="${esc(p)}" data-z="${z}" data-h="${h}" onclick="pzClickP(this)" ondragover="event.preventDefault()" ondragenter="pzArataP(this)" onmouseenter="pzArataP(this)" ondrop="event.preventDefault();pzDropP(this)" ${L.length ? `draggable="true" ondragstart="pzDSP(event,this)" ondragend="pzDE()"` : ""} title="${esc(p + ", " + z + ", ora " + h + (L.length ? ": " + L.map(x => x.c + " – " + x.disc + " (" + x.loc + ")").join("; ") : " – liber"))}${conf ? " · SUPRAPUNERE" : ""}">${L.map(codProf).join(" ")}${sc.length ? ` <span class="pz-sc">↪${sc.map(e => esc(e.c)).join(" ")}</span>` : ""}</td>`;
       }
       tp += "</tr>";
     }
@@ -3427,6 +3440,7 @@ function vPuzzle(){
   <div class="pz-bara">
     <span style="font-size:13px">Ciornă: <b>${schimbat}</b> ore mutate · <b>${P.parcare.length}</b> în parcare · <span class="${ne ? "rau" : "ok"}"><b>${ne}</b> erori</span> · <b>${na}</b> atenționări</span>
     <span class="muted" style="font-size:12px">· profesori: <span style="background:#A9D08E;padding:0 4px">Șendriceni</span> <span style="background:#9BC2E6;padding:0 4px">Dorohoi</span> <span style="background:#E74C3C;color:#fff;padding:0 4px">suprapunere</span> <span style="background:#D9A8F0;padding:0 4px">oră împrumutată</span> <span style="background:#7FD3C9;padding:0 4px">remedială</span></span>
+    <span style="font-size:13px">· <span style="background:#9EC0FF;padding:0 4px">modificată</span> <span style="background:#FFB25C;outline:2px dashed #B34700;outline-offset:-2px;padding:0 4px">de rezolvat</span></span>
     <span class="grow"></span>
     <button class="btn sec mic" onclick="pzDeLaCapat()">⟲ De la capăt</button>
     <button class="btn acc mic" onclick="pzAplica()" ${schimbat ? "" : "disabled"}>✔ Aplică în orar</button>
@@ -3447,7 +3461,7 @@ function vPuzzle(){
     </div>
     <div class="pz-chips">${chips}</div>
   </div>
-  <p class="muted" style="font-size:12px;margin:6px 2px">Fond albastru / chenar albastru = oră mutată față de orarul adevărat · portocaliu punctat = oră care mai trebuie mutată · chenar mov = pusă de „Aranjează” sau ultima mutare · fond roșu deschis / galben = eroare / atenționare în ciornă · „IX F/” prima perioadă, „/IX F” a doua, „IX F*” alternanță. Ctrl+Z anulează, Esc lasă ora jos.</p>
+  <p class="muted" style="font-size:12px;margin:6px 2px">Albastru = modificat față de orarul adevărat · portocaliu punctat = mai trebuie mutat / umplut · chenar mov = pusă de „Aranjează” sau ultima mutare · fond roșu deschis / galben = eroare / atenționare în ciornă · „IX F/” prima perioadă, „/IX F” a doua, „IX F*” alternanță. Ctrl+Z anulează, Esc lasă ora jos.</p>
   <details class="card"><summary><b>Verificarea ciornei</b> – ${ne} erori, ${na} atenționări (fără cele despre orele din parcare)</summary>${ver.length ? ver.slice(0, 300).map(itemVer).join("") : `<p class="ok">✓ Nicio problemă.</p>`}</details>
 `;
 }
