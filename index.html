@@ -2564,7 +2564,7 @@ function vDate(){
     ${TABURI.filter(t => t.id !== "date").map(t => `<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" ${state.meta.taburiAscunse.includes(t.id) ? "" : "checked"} onchange="comutaTab('${t.id}',this.checked)"> ${t.t}</label>`).join("")}</div></div>
   ${state.an === DATA_INITIAL.an ? `<div class="card"><h3>Datele inițiale</h3><p class="muted">Readuce orarul și încadrarea la varianta din fișierele de pornire (ORAR 2026-2027.xlsm și încadrarea din 28.09.2026). Fă întâi un backup.</p>
     <button class="btn rosu" onclick="reseteaza()">Readu datele inițiale</button></div>` : ""}
-  <p class="muted">Aplicația ORAR · versiunea 3.20.3 · datele se păstrează în acest browser.</p>`;
+  <p class="muted">Aplicația ORAR · versiunea 3.20.4 · datele se păstrează în acest browser.</p>`;
 }
 function comutaTab(id, vizibil){
   const a = state.meta.taburiAscunse; const i = a.indexOf(id);
@@ -3085,7 +3085,25 @@ function pzPuneLaLoc(i){
   if(!e.z0 || !e.h0){ toast("Nu știu unde era ora asta."); return; }
   if(!pzVizibila(e.c)) pzLoc = clasa(e.c)?.locatie || "Toate";
   pzMarc = new Set(); pzReset(); pzSel = {src: "park", i};
-  pzTinta(e.c, e.z0, e.h0);
+  const nr0 = P.nr; pzTinta(e.c, e.z0, e.h0);
+  // 3.20.4: ora care stătea pe locul ei (și a mers acum în parcare) se întoarce și ea la locul ei din orar, dacă acel loc e liber
+  const k = x => JSON.stringify(x || null), puse = [];
+  for(let pas = 0; pas < 6; pas++){
+    const Q = pz(), j = Q.parcare.findIndex(x => x.id > nr0 && !x._incercat); if(j < 0) break;
+    const x = Q.parcare[j]; x._incercat = true;
+    const O = state.orar[x.c] || {}; let loc = null;
+    for(const z of ZILE){ for(const h in (O[z] || {})){
+      if(k(O[z][h]) !== k(x.cel)) continue;
+      let lib = true; for(let t = 0; t < x.len; t++) if(areContinut(Q.orar[x.c]?.[z]?.[+h + t]) || k(O[z][+h + t]) !== k(x.cel)) lib = false;
+      if(lib && !(z === x.z0 && +h === x.h0)){ loc = [z, +h]; break; }
+    } if(loc) break; }
+    if(!loc) continue;
+    const m0 = pzMsg; pzSel = {src: "park", i: j}; pzTinta(x.c, loc[0], loc[1]);
+    if(pz().parcare.includes(x)){ pzMsg = m0; pzSel = null; render(); break; }
+    puse.push(`${pzNume(x.cel, x.len)} → ${esc(x.c)}, ${loc[0]}, ora ${loc[1]}`);
+  }
+  for(const x of pz().parcare) delete x._incercat;
+  if(puse.length && pzMsg){ pzMsg.t = `↩ Am pus la loc ${pzNume(e.cel, e.len)} la <b>${esc(e.c)}, ${e.z0}, ora ${e.h0}</b> și am întors la locul lor din orar: ${puse.join("; ")}.`; saveState(); render(); }
 }
 function pzClickPark(i){
   const P = pz(), e = P.parcare[i]; if(!e) return;
