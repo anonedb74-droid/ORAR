@@ -11,7 +11,7 @@ def normd(t):
 from scipy.optimize import milp, LinearConstraint, Bounds
 from scipy.sparse import coo_matrix
 
-def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_fixati=(), timp=600, lungimi_fixe=False, gap=0.0, zi_fixa=False, libere=(), plafon=None, inghet=(), defixate=None, ban=None, externe=None, banloc=None, banc=None, fixcel=None, liberi=None, W_LIB=0.0):
+def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_fixati=(), timp=600, lungimi_fixe=False, gap=0.0, zi_fixa=False, libere=(), plafon=None, inghet=(), defixate=None, ban=None, externe=None, banloc=None, banc=None, fixcel=None, liberi=None, W_LIB=0.0, maxd=None, fara_ferestre_lungi=False):
     fixcel = fixcel or set(); liberi = liberi or []
     defixate = defixate or {}; ban = ban or set(); externe = externe or {}; banloc = banloc or set(); banc = banc or set()
     libere = set(libere); plafon = plafon or {}; inghet = set(inghet)
@@ -79,6 +79,8 @@ def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_
             for x in G0[c][z]:
                 t = set().union(*[tipuriPC[p['p'], c] for p in x['prof']]) if x['prof'] else set()
                 if x.get('disc') and t and t <= {'CG', 'O-CO', 'O-DIRIG'}: maxDisc[c][normd(x['disc'])] = 2
+    for c in G0:
+        for k_, v_ in (maxd or {}).items(): maxDisc[c][k_] = v_
     H = lambda c, z: min(maxo[loc[c]][z], plafon.get((c, z), 99))
     # ---- variabile
     nv = 0; lb = []; ub = []; obj = []; integ = []
@@ -203,13 +205,18 @@ def ruleaza(d, W_DS=3, W_R2=12, W_F=1, W_SCH=0.05, zile_noi=False, W_ZI=8, prof_
                 for idx in range(1, len(A)):
                     con_ineq(con, [(A[idx], 1), (A[idx - 1], -1)], 0, None)
                     con_ineq(con, [(B[idx], 1), (B[idx - 1], -1)], None, 0)
+                GG = []
                 for idx, h in enumerate(hs):
-                    g = var(cost=W_F, intg=0, hi=1); GAPV.append(g)
+                    g = var(cost=W_F, intg=0, hi=1); GAPV.append(g); GG.append(g)
                     y = Y[p, z, h]
                     terms = [(g, 1), (A[idx], -1), (B[idx], -1)]
                     rhs = -1
                     if y is not None: terms.append((y, 1))
                     con_ineq(con, terms, -1, None)
+                if fara_ferestre_lungi:
+                    for idx in range(1, len(GG)):
+                        q_ = var(cost=float(fara_ferestre_lungi), intg=0, hi=1)
+                        con_ineq(con, [(GG[idx], 1), (GG[idx - 1], 1), (q_, -1)], None, 1)
             # R2
             locs = collections.defaultdict(list); fixloc = set()
             for h in hs:
